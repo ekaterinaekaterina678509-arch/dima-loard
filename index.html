@@ -1,0 +1,2033 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>LORD VERITY · 5 ночей</title>
+<style>
+body{font-family:Arial,sans-serif;display:flex;flex-direction:column;align-items:center;margin-top:12px;background:#101418;color:#ccc}
+h2{color:#f0c060;margin:6px 0}
+.wrap{position:relative;width:640px;max-width:100%}
+canvas{width:100%;border:1px solid #333;border-radius:8px;background:#0a0a0a;display:block}
+.vig{position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 110px rgba(0,0,0,.85);border-radius:8px}
+#f4Hud{position:absolute;top:8px;left:10px;color:#ffe9c9;font:bold 13px Arial;text-shadow:0 1px 3px #000}
+#f4Msg{position:absolute;top:8px;right:10px;color:#ffd24a;font:bold 13px Arial;text-shadow:0 1px 3px #000;text-align:right}
+#f4Menu{position:absolute;inset:0;z-index:3;background:linear-gradient(180deg,rgba(10,16,32,.88),rgba(35,20,10,.92));display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:8px;overflow:auto;padding:8px;box-sizing:border-box}
+#f4Menu .big{font-size:34px;letter-spacing:8px;color:#ffd24a;font-family:Georgia,serif;text-shadow:0 2px 8px #7a3c00}
+#f4Menu .sub{color:#9aa4b0;font-size:12px;margin:4px 0 8px}
+#f4Chars,#f4Modes,#f4Nights{display:flex;gap:8px;margin-bottom:8px;flex-wrap:wrap;justify-content:center}
+#f4Nights button{width:52px;height:56px;font-size:16px;border-radius:8px;border:2px solid #444;background:rgba(26,26,26,.85);color:#ccc;cursor:pointer}
+#f4Nights button.open{border-color:#ffd24a;color:#ffd24a}
+#f4Nights button.lock{opacity:.4;cursor:default}
+#f4Menu button.main{padding:12px 28px;font-size:16px;background:#ffd24a;color:#22160a;border:none;border-radius:6px;cursor:pointer;letter-spacing:2px}
+#f4Menu button.aux{padding:10px 22px;font-size:13px;margin-top:6px;background:#1a2026;color:#8fd4ff;border:1px solid #444;border-radius:6px;cursor:pointer}
+.note{color:#778;font-size:12px;margin-top:8px;max-width:640px;text-align:center;line-height:1.6}
+.ov{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;border-radius:8px;text-align:center}
+.ov .big{font-size:30px;font-family:Georgia,serif;letter-spacing:6px}
+.ov .sub{color:#9aa4b0;font-size:12px;margin:8px 0 16px;max-width:520px}
+.ov button{padding:12px 26px;margin-bottom:10px;border-radius:6px;cursor:pointer;font-size:14px}
+#f4Pause{background:rgba(5,8,12,.94);z-index:2}
+#f4Pause .big{color:#ffd24a}
+#f4Death{background:radial-gradient(ellipse,#2a0808,#0a0202);z-index:5}
+#f4Death .big{color:#ff5a5a}
+#f4Pz{background:rgba(4,8,12,.93);z-index:8}
+#f4Pz .big{color:#8fd4ff}
+#f4End{z-index:6;padding:20px;box-sizing:border-box;overflow:auto}
+#f4EndTtl{font-size:22px;font-family:Georgia,serif;letter-spacing:3px;margin-bottom:10px}
+#f4EndCv{width:520px;max-width:92%;border:1px solid #333;border-radius:10px;margin:6px 0 12px;background:#000}
+#f4EndTxt{font-size:13px;line-height:1.7;max-width:520px;color:#dfe6ee;margin-bottom:14px;white-space:pre-wrap}
+#f4Cams{position:absolute;bottom:6px;left:50%;transform:translateX(-50%);display:none;white-space:nowrap;max-width:98%;overflow-x:auto}
+#f4Cams button{font-size:11px;padding:3px 8px;margin:0 3px;background:#1a2026;color:#ffd24a;border:1px solid #444;border-radius:4px;cursor:pointer}
+#f4CamName{position:absolute;bottom:34px;left:10px;color:#ffd24a;font-size:11px;text-shadow:0 1px 2px #000;display:none}
+.btnrow{display:flex;gap:8px;justify-content:center;margin-top:10px;flex-wrap:wrap}
+.btnrow button{padding:8px 13px;background:#1a2026;color:#ddd;border:1px solid #444;border-radius:6px;cursor:pointer}
+.btnrow button.hot{border-color:#e05555;color:#ff9a9a}
+#f4Admin{position:fixed;inset:0;z-index:50;background:rgba(4,10,6,.96);display:none;flex-direction:column;align-items:center;justify-content:center}
+#f4Admin h3{color:#7dff9a;font-family:Georgia,serif;letter-spacing:3px}
+#f4Admin button{display:block;width:300px;padding:10px;margin-bottom:7px;background:#12241a;color:#7dff9a;border:1px solid #2f5c42;border-radius:6px;cursor:pointer;font-size:13px}
+#f4Set{position:fixed;inset:0;z-index:55;background:rgba(6,10,16,.95);display:none;align-items:center;justify-content:center}
+#f4Set .card{background:#141a22;border:1px solid #333;border-radius:12px;padding:22px;width:320px;max-width:90%}
+#f4Set h3{color:#8fd4ff;margin:0 0 12px;font-family:Georgia,serif}
+#f4Set button{display:block;width:100%;padding:10px;margin-bottom:7px;background:#1a2026;color:#ccc;border:1px solid #444;border-radius:6px;cursor:pointer;font-size:13px}
+#f4Phone{position:fixed;left:12px;bottom:12px;width:250px;z-index:9;background:#1a2026;border:2px solid #555;border-radius:12px;padding:10px;display:none}
+#f4Edit{position:fixed;inset:0;z-index:20;background:rgba(8,12,16,.97);display:none;overflow:auto;padding:18px;box-sizing:border-box}
+</style>
+</head>
+<body>
+
+<h2 id="f4Title">🎩 LORD VERITY · 5 ночей</h2>
+
+<div class="wrap">
+  <canvas id="f4Cv" width="640" height="400"></canvas>
+  <div class="vig"></div>
+  <div id="f4Hud">12 AM</div>
+  <div id="f4Msg"></div>
+
+  <div id="f4Menu">
+    <div class="big">LORD VERITY</div>
+    <div class="sub" id="f4Sub">он поёт · он прячется · выбери персонажа, режим и ночь</div>
+    <div id="f4Chars"></div>
+    <div id="f4Modes"></div>
+    <div id="f4Nights"></div>
+    <button id="f4GoBtn" class="main">▶ НАЧАТЬ НОЧЬ</button>
+    <button id="f4SetBtn" class="aux">⚙ Настройки</button>
+    <button id="f4EditBtn" class="aux">🛠 Редактор ночи</button>
+    <button id="f4MsgBtn" class="aux" onclick="f4MsgOpen()" style="display:none;color:#7dff9a">💬 Мессенджер</button>
+    <button id="f4UserBtn" class="aux" onclick="f4Logout()" style="color:#ccc">👤 Игрок</button>
+    <div class="note" id="f4MenuNote">Режим решает концовку: Лёгкий — плохая, Средний — хорошая, Тяжёлый — имбовая. Три концовки — админ-панель.</div>
+  </div>
+
+  <div id="f4Pause" class="ov">
+    <div class="big" id="f4PauseBig">6 AM</div>
+    <div class="sub" id="f4PTxt"></div>
+    <button id="f4NextBtn" style="background:#ffd24a;color:#22160a;border:none">☀ ДЕНЬ · НАЙТИ ВЕРИТИ</button>
+    <button onclick="f4ToMenu()" style="background:#1a2026;color:#ccc;border:1px solid #444">🏠 В МЕНЮ</button>
+  </div>
+
+  <div id="f4Pz" class="ov">
+    <div class="big">⏸ ПАУЗА</div>
+    <button onclick="f4Resume()" style="background:#8fd4ff;color:#10141a;border:none">▶ ПРОДОЛЖИТЬ</button>
+    <button onclick="f4PzMenu()" style="background:#1a2026;color:#ccc;border:1px solid #444">🏠 В МЕНЮ</button>
+  </div>
+
+  <div id="f4Death" class="ov">
+    <div class="big">💀 ПОЙМАН</div>
+    <div class="sub" id="f4DeathTxt"></div>
+    <button onclick="f4Retry()" style="background:#ff5a5a;color:#fff;border:none">↻ ЕЩЁ РАЗ</button>
+    <button onclick="f4DeathMenu()" style="background:#1a2026;color:#ccc;border:1px solid #444">🏠 В МЕНЮ</button>
+  </div>
+
+  <div id="f4End" class="ov">
+    <div id="f4EndTtl"></div>
+    <canvas id="f4EndCv" width="520" height="260"></canvas>
+    <div id="f4EndTxt"></div>
+    <button onclick="f4EndClose()" style="background:#ffd24a;color:#22160a;border:none;letter-spacing:2px;padding:13px 30px">🏠 ГЛАВНОЕ МЕНЮ</button>
+  </div>
+
+  <div id="f4Cams"></div>
+  <div id="f4CamName"></div>
+</div>
+
+<div class="btnrow">
+  <button id="f4BtnL">🚪 Дверь слева</button>
+  <button id="f4BtnR">🚪 Дверь справа</button>
+  <button id="f4BtnM">📺 Камеры</button>
+  <button id="f4BtnF">🔦 Фонарик</button>
+  <button id="f4BtnP">⏸ Пауза</button>
+  <button id="f4BtnS">🎵 Музыка: вкл</button>
+  <button id="f4BtnT">🔊 Тест звука</button>
+  <button id="f4BtnFS">⛶ На весь экран</button>
+</div>
+
+<div class="note" id="f4ControlsNote">Ночь: A/D — осмотр, Q/E — двери, F — фонарик, пробел — камеры, P — пауза. День и ходьба: WASD. Битва: WASD — бег, мышь — целься, клик — стрела.</div>
+
+<div id="f4Phone">
+  <div style="font-weight:bold;color:#ffd24a;margin-bottom:6px" id="f4PhoneTitle">📞 Телефон</div>
+  <div id="f4PhoneText" style="color:#cdd6de;font-size:12px;min-height:36px;white-space:pre-wrap"></div>
+  <button id="f4HangBtn" style="margin-top:6px;padding:4px 10px;background:#2a323a;color:#ccc;border:1px solid #444;border-radius:6px;cursor:pointer;font-size:12px">Занять трубку</button>
+</div>
+
+<div id="f4Edit">
+  <div style="max-width:520px;margin:0 auto">
+    <h3 style="color:#ffd24a">🛠 Редактор ночи</h3>
+    <div style="color:#9aa4b0;font-size:12px;margin-bottom:6px">Камеры твоей ночи:</div>
+    <div id="f4EdCams" style="display:grid;grid-template-columns:1fr 1fr;gap:5px;color:#ccc;font-size:12px;margin-bottom:10px"></div>
+    <div style="color:#ccc;font-size:12px">
+      Ходов монстра каждые: <span id="f4EdSpdV">15–21</span><br>
+      <input type="range" id="f4EdSpd" min="4" max="25" value="15" style="width:100%">
+    </div>
+    <div style="color:#ccc;font-size:12px;margin-top:6px">
+      Ожидание у двери: <span id="f4EdDoorV">4</span><br>
+      <input type="range" id="f4EdDoor" min="1" max="10" value="4" style="width:100%">
+    </div>
+    <div style="color:#ccc;font-size:12px;margin-top:6px">
+      Загипнотизированные: <span id="f4EdPeoV">0</span><br>
+      <input type="range" id="f4EdPeo" min="0" max="2" value="0" style="width:100%">
+    </div>
+    <label style="color:#ccc;font-size:12px;display:block;margin-top:6px"><input type="checkbox" id="f4EdLord"> Lord Verity вместо серого Верити</label>
+    <label style="color:#ccc;font-size:12px;display:block"><input type="checkbox" id="f4EdDrain"> Жадная энергия (×3)</label>
+    <div style="display:flex;gap:6px;margin-top:12px;flex-wrap:wrap">
+      <button id="f4EdTest" style="padding:9px 16px;background:#ffd24a;color:#22160a;border:none;border-radius:6px;cursor:pointer">▶ Тест ночи</button>
+      <button id="f4EdSave" style="padding:9px 16px;background:#1a2026;color:#ccc;border:1px solid #444;border-radius:6px;cursor:pointer">💾 Сохранить</button>
+      <button id="f4EdClose" style="padding:9px 16px;background:#1a2026;color:#ccc;border:1px solid #444;border-radius:6px;cursor:pointer">✖ Закрыть</button>
+    </div>
+    <div id="f4EdMsg" style="color:#9aa4b0;font-size:12px;margin-top:8px"></div>
+  </div>
+</div>
+
+<div id="f4Boss" class="ov" style="position:fixed;z-index:30;pointer-events:none">
+  <div class="big" id="f4BossTitle" style="color:#ffd24a;font-size:20px;margin-bottom:6px">⚔ БИТВА · LORD VERITY</div>
+  <div style="width:520px;max-width:90%;margin-bottom:8px">
+    <div style="display:flex;justify-content:space-between;color:#ccc;font-size:12px">
+      <span id="f4BossHpTxt">🎩 1000/1000</span>
+      <span id="f4MeHpTxt">🧢 Ты: 100</span>
+    </div>
+    <div style="height:11px;background:#222;border-radius:6px;overflow:hidden;margin-top:4px"><div id="f4BossHp" style="height:100%;background:linear-gradient(90deg,#ffb020,#ff5020);width:100%"></div></div>
+    <div style="height:7px;background:#222;border-radius:6px;overflow:hidden;margin-top:4px"><div id="f4MeHp" style="height:100%;background:linear-gradient(90deg,#40a0ff,#40ffc0);width:100%"></div></div>
+  </div>
+  <div id="f4BossMsg" style="color:#9aa4b0;font-size:12px;margin-top:8px;max-width:520px">WASD — бегай, мышь — целься, клик — стрела. В шляпу — двойной урон!</div>
+  <button id="f4BossDone" style="display:none;background:#ffd24a;color:#22160a;border:none;pointer-events:auto">🎬 КОНЦОВКА</button>
+</div>
+
+<div id="f4Auth" style="position:fixed;inset:0;z-index:60;background:linear-gradient(180deg,rgba(10,16,32,.97),rgba(35,20,10,.97));display:flex;flex-direction:column;align-items:center;justify-content:center">
+  <div style="font-size:30px;letter-spacing:8px;color:#ffd24a;font-family:Georgia,serif;text-shadow:0 2px 8px #7a3c00;margin-bottom:6px">🎩 LORD VERITY</div>
+  <div style="color:#9aa4b0;font-size:12px;margin-bottom:16px">вход в замок · прогресс хранится на этом устройстве</div>
+  <input id="f4AuName" placeholder="Ник" style="width:250px;padding:10px;background:#1a2026;color:#eee;border:1px solid #444;border-radius:6px;margin-bottom:8px;font-size:14px">
+  <input id="f4AuPass" type="password" placeholder="Пароль" style="width:250px;padding:10px;background:#1a2026;color:#eee;border:1px solid #444;border-radius:6px;margin-bottom:4px;font-size:14px">
+  <div id="f4AuErr" style="color:#ff8080;font-size:12px;min-height:18px"></div>
+  <button onclick="f4Login()" style="width:270px;padding:11px;background:#ffd24a;color:#22160a;border:none;border-radius:6px;cursor:pointer;font-size:14px">▶ ВОЙТИ</button>
+  <button onclick="f4Register()" style="width:270px;padding:10px;margin-top:6px;background:#1a2026;color:#8fd4ff;border:1px solid #444;border-radius:6px;cursor:pointer;font-size:13px">✚ Зарегистрироваться</button>
+  <button onclick="f4Guest()" style="width:270px;padding:10px;margin-top:6px;background:#1a2026;color:#ccc;border:1px solid #444;border-radius:6px;cursor:pointer;font-size:13px">🎭 Играть без аккаунта</button>
+</div>
+
+<div id="f4MsgApp" style="position:fixed;inset:0;z-index:57;background:rgba(6,10,16,.97);display:none;align-items:center;justify-content:center">
+  <div style="background:#141a22;border:1px solid #333;border-radius:12px;padding:20px;width:360px;max-width:92%">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+      <h3 style="color:#7dff9a;margin:0;font-family:Georgia,serif">💬 МЕССЕНДЖЕР</h3>
+      <button id="f4MsgClose" style="background:#1a2026;color:#ccc;border:1px solid #444;border-radius:6px;padding:5px 10px;cursor:pointer;font-size:12px">✖</button>
+    </div>
+    <div id="f4MsgPhoneBox">
+      <div style="color:#9aa4b0;font-size:12px;margin-bottom:8px">Подтверди телефон — код придёт в SMS-файл</div>
+      <input id="f4MsgPhone" placeholder="+7 900 000-00-00" style="width:100%;box-sizing:border-box;padding:10px;background:#1a2026;color:#eee;border:1px solid #444;border-radius:6px;margin-bottom:8px;font-size:14px">
+      <button onclick="f4MsgSendCode()" style="width:100%;padding:10px;background:#ffd24a;color:#22160a;border:none;border-radius:6px;cursor:pointer;font-size:13px">📩 Отправить код</button>
+    </div>
+    <div id="f4SmsFile" style="display:none;margin-top:10px">
+      <div id="f4SmsTxt" style="background:#0d1116;border:1px solid #444;border-radius:8px;padding:10px;font-family:monospace;font-size:12px;color:#9fe8a8;white-space:pre-wrap"></div>
+      <div style="color:#8a94a2;font-size:11px;margin-top:4px">📁 sms.txt · входящие · хранится на устройстве</div>
+    </div>
+    <div id="f4MsgCodeBox" style="display:none;margin-top:10px">
+      <input id="f4MsgCode" placeholder="Код из SMS" maxlength="4" style="width:100%;box-sizing:border-box;padding:10px;background:#1a2026;color:#eee;border:1px solid #444;border-radius:6px;margin-bottom:8px;font-size:14px;letter-spacing:4px;text-align:center">
+      <button onclick="f4MsgVerify()" style="width:100%;padding:10px;background:#7dff9a;color:#0a1a10;border:none;border-radius:6px;cursor:pointer;font-size:13px">✓ Подтвердить</button>
+    </div>
+    <div id="f4ChatBox" style="display:none">
+      <div id="f4Contacts" style="display:flex;gap:4px;flex-wrap:wrap;margin-bottom:6px"></div>
+      <div id="f4ChatList" style="height:170px;overflow-y:auto;background:#0d1116;border:1px solid #333;border-radius:8px;padding:8px;font-size:12px;color:#ddd;margin-bottom:8px"></div>
+      <div id="f4FavBox" style="display:none;background:#161208;border:1px solid #5a4a20;border-radius:8px;padding:8px;margin-bottom:8px">
+        <div style="color:#ffd24a;font-size:12px;margin-bottom:4px">⭐ Избранное</div>
+        <div id="f4FavList" style="font-size:12px;max-height:100px;overflow-y:auto"></div>
+      </div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
+        <button id="f4AddBtn" style="padding:9px 10px;background:#1a2026;color:#7dff9a;border:1px solid #444;border-radius:6px;cursor:pointer;font-size:12px">➕ Игрок</button>
+        <button id="f4FileBtn" style="padding:9px 10px;background:#1a2026;color:#8fd4ff;border:1px solid #444;border-radius:6px;cursor:pointer;font-size:12px">📎 Файл</button>
+        <button id="f4FavBtn" style="padding:9px 10px;background:#1a2026;color:#ffd24a;border:1px solid #444;border-radius:6px;cursor:pointer;font-size:12px">⭐</button>
+        <input id="f4ChatInput" placeholder="Сообщение…" style="flex:1;padding:9px;background:#1a2026;color:#eee;border:1px solid #444;border-radius:6px;font-size:13px;min-width:90px">
+        <button onclick="f4ChatSend()" style="padding:9px 14px;background:#8fd4ff;color:#10141a;border:none;border-radius:6px;cursor:pointer;font-size:13px">➤</button>
+      </div>
+      <input type="file" id="f4FileInp" multiple style="display:none">
+    </div>
+    <div id="f4AddBox" style="display:none;margin-top:10px">
+      <input id="f4AddPhone" placeholder="Номер телефона игрока" style="width:100%;box-sizing:border-box;padding:10px;background:#1a2026;color:#eee;border:1px solid #444;border-radius:6px;margin-bottom:8px;font-size:14px">
+      <button onclick="f4ContactAdd()" style="width:100%;padding:10px;background:#7dff9a;color:#0a1a10;border:none;border-radius:6px;cursor:pointer;font-size:13px">➕ Добавить игрока</button>
+      <div style="color:#8a94a2;font-size:11px;margin-top:4px">Добавить можно только тех, кто подтвердил телефон в мессенджере</div>
+    </div>
+    <div id="f4MsgErr" style="color:#ff8080;font-size:12px;margin-top:8px;min-height:16px"></div>
+  </div>
+</div>
+
+<div id="f4Admin">
+  <h3>⚙ АДМИН-ПАНЕЛЬ</h3>
+  <div style="color:#6fae84;font-size:11px;margin-bottom:12px">Открыта за три концовки.</div>
+  <button id="f4A1">🔓 Открыть все ночи</button>
+  <button id="f4A2">⚡ Бесконечная энергия: выкл</button>
+  <button id="f4A3">🏆 Пережить ночь</button>
+  <button id="f4A4">🎩 Вызвать Верити</button>
+  <button id="f4A5">🎬 Показать концовку</button>
+  <button id="f4A6">🚶 Noclip: выкл</button>
+  <button id="f4A7">👣 Ходьба WASD: вкл</button>
+  <button id="f4A8">🗑 Сброс прогресса</button>
+  <button id="f4A9" style="color:#ccc;border-color:#444;background:#1a2026">✖ Закрыть</button>
+</div>
+
+<div id="f4Set">
+  <div class="card">
+    <h3>⚙ НАСТРОЙКИ</h3>
+    <button id="f4SetMus">🎵 Музыка: вкл</button>
+    <button id="f4SetClose">✖ Закрыть</button>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(function () {
+
+  /* ===== ВСПОМОГАТЕЛЬНОЕ ===== */
+  var $ = function (id) { return document.getElementById(id); };
+  function rnd(a, b) { return Math.floor(Math.random() * (b - a + 1)) + a; }
+  function M(c) { return new THREE.MeshLambertMaterial({ color: c }); }
+  if (typeof THREE === 'undefined') { $('f4Msg').textContent = 'Three.js не загрузился (нужен интернет)'; return; }
+
+  /* ===== СОСТОЯНИЕ ===== */
+  var S = { running:false, walkMode:false, paused:false, night:1, mode:'mid', lord:false, char:'max',
+    mon:false, cam:9, hour:0, sec:0, power:100, god:false, dL:false, dR:false, flash:false,
+    vRoom:-1, vMoveT:12, vDoorT:0, vCool:0, people:[], pMoveT:8,
+    dead:false, won:false, blackout:false, bt:0, custom:false, edDrain:false,
+    nextIsBoss:false, nextIsNight:false, bossOn:false, wasWalk:false };
+  var NC = false;
+  var endFreeze = false;
+
+  /* ===== АККАУНТ ===== */
+  var USER = null;
+  function k(b) { return b + '_' + (USER || 'guest'); }
+  function uHash(s) { var h = 0; for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0; return h.toString(36); }
+  function users() { try { return JSON.parse(localStorage.getItem('lvUsers') || '{}'); } catch (e) { return {}; } }
+  function saveUsers(u) { localStorage.setItem('lvUsers', JSON.stringify(u)); }
+  function migrateOld() {
+    if (USER && !localStorage.getItem(k('lvNights')) && localStorage.getItem('lvNights')) {
+      localStorage.setItem(k('lvNights'), localStorage.getItem('lvNights'));
+      localStorage.setItem(k('lvEnds'), localStorage.getItem('lvEnds') || '{}');
+    }
+  }
+  window.f4Register = function () {
+    var n = $('f4AuName').value.trim(), p = $('f4AuPass').value, u = users();
+    if (!n || !p) { $('f4AuErr').textContent = 'Заполни ник и пароль'; return; }
+    if (/\s/.test(n)) { $('f4AuErr').textContent = 'Ник без пробелов'; return; }
+    if (u[n]) { $('f4AuErr').textContent = 'Такой ник уже есть — войди'; return; }
+    u[n] = { p: uHash(p) }; saveUsers(u);
+    f4LoginAs(n);
+  };
+  window.f4Login = function () {
+    var n = $('f4AuName').value.trim(), p = $('f4AuPass').value, u = users();
+    if (!u[n]) { $('f4AuErr').textContent = 'Нет такого ника'; return; }
+    if (u[n].p !== uHash(p)) { $('f4AuErr').textContent = 'Неверный пароль'; return; }
+    f4LoginAs(n);
+  };
+  function f4LoginAs(n) {
+    USER = n;
+    try { localStorage.setItem('lvLastUser', n); } catch (e) {}
+    migrateOld();
+    $('f4AuErr').textContent = '';
+    $('f4Auth').style.display = 'none';
+    $('f4Menu').style.display = 'flex';
+    renderMenu(); msg('');
+  }
+  window.f4Guest = function () {
+    USER = null;
+    try { localStorage.removeItem('lvLastUser'); } catch (e) {}
+    $('f4Auth').style.display = 'none';
+    $('f4Menu').style.display = 'flex';
+    renderMenu(); msg('');
+  };
+  window.f4Logout = function () {
+    USER = null;
+    S.running = false; S.walkMode = false; S.wasWalk = false;
+    if (logicId) { clearInterval(logicId); logicId = null; }
+    killAudio(); hideOv();
+    $('f4MsgApp').style.display = 'none';
+    $('f4ChatList').innerHTML = '';
+    MSGV.peer = 'VERITY';
+    try { localStorage.removeItem('lvLastUser'); } catch (e) {}
+    $('f4AuName').value = ''; $('f4AuPass').value = ''; $('f4AuErr').textContent = '';
+    $('f4Auth').style.display = 'flex';
+    msg('');
+  };
+
+  /* ===== ГЕОМЕТРИЯ ЗАМКА ===== */
+  var R, SC, CAM, CM, DL, DR, LAMP, ROOML = [];
+  var VER, PLAIN, LORDV, PEO;
+  var logicId = null;
+  var yaw = 0, dragX = null, dY = 5.6, dRY = 5.6, flashMesh = null;
+
+  var ROOMS = [
+    { x: 0,   z: -14, c: 0xffd9a0 },
+    { x: -14, z: -14, c: 0x66baff },
+    { x: 14,  z: -14, c: 0x8f7bff },
+    { x: -24, z: -22, c: 0x66ff99 },
+    { x: 24,  z: -22, c: 0xff7b7b },
+    { x: 0,   z: -24, c: 0x55d0d0 }
+  ];
+  var MLOC = [[0,-1.5],[-1.5,0],[1.5,0],[0,-1.5],[0,-1.5],[0,-1.5]];
+  var ADJ = [[1,2,5],[0,3,6],[0,4,7],[1],[2],[0,6,7],[1],[2]];
+  var CAMN = ['Зал','Корид. Л','Корид. П','Кухня','Склад','Вент'];
+
+  /* ===== МУЗЫКА И ЗВУК ===== */
+  var f4AC = null, master = null, revDelay = null, revGain = null, noiseBuf = null;
+  var themeTimer = null, themeOn = false, themeLord = false;
+  var musicOn = true, themeVol = 1;
+
+  function themeInit() {
+    try {
+      f4AC = f4AC || new (window.AudioContext || window.webkitAudioContext)();
+      if (f4AC.state === 'suspended') f4AC.resume();
+      if (!master) {
+        master = f4AC.createGain(); master.gain.value = 1; master.connect(f4AC.destination);
+        revDelay = f4AC.createDelay(0.6); revDelay.delayTime.value = 0.28;
+        revGain = f4AC.createGain(); revGain.gain.value = 0.3;
+        revDelay.connect(revGain); revGain.connect(revDelay); revGain.connect(master);
+      }
+      return f4AC;
+    } catch (e) { return null; }
+  }
+  function killAudio() {
+    if (master) { try { master.disconnect(); } catch (e) {} }
+    master = null; revDelay = null; revGain = null; themeOn = false;
+    if (themeTimer) { clearTimeout(themeTimer); themeTimer = null; }
+  }
+  function noise() {
+    if (!noiseBuf) {
+      noiseBuf = f4AC.createBuffer(1, f4AC.sampleRate * 0.5, f4AC.sampleRate);
+      var d = noiseBuf.getChannelData(0);
+      for (var i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    }
+    return noiseBuf;
+  }
+  function voice(f, t0, dur, vol) {
+    if (!musicOn || !master) return;
+    vol *= themeVol;
+    var g = f4AC.createGain();
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.linearRampToValueAtTime(vol, t0 + 0.06);
+    g.gain.setValueAtTime(vol * 0.8, t0 + dur * 0.6);
+    g.gain.linearRampToValueAtTime(0.0001, t0 + dur);
+    var lp = f4AC.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 1400; lp.Q.value = 2;
+    lp.connect(g); g.connect(master); g.connect(revDelay);
+    [-7, 7].forEach(function (cents) {
+      var o = f4AC.createOscillator(); o.type = 'sawtooth'; o.frequency.value = f; o.detune.value = cents;
+      var lfo = f4AC.createOscillator(); var lg = f4AC.createGain();
+      lfo.frequency.value = 5.5; lg.gain.value = 6; lfo.connect(lg); lg.connect(o.detune);
+      o.connect(lp); o.start(t0); o.stop(t0 + dur + 0.05); lfo.start(t0); lfo.stop(t0 + dur + 0.05);
+    });
+  }
+  function pad(f, t0, dur, vol) {
+    if (!musicOn || !master) return;
+    vol *= themeVol;
+    var o = f4AC.createOscillator(); var g = f4AC.createGain();
+    o.type = 'triangle'; o.frequency.value = f;
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.linearRampToValueAtTime(vol, t0 + 0.4);
+    g.gain.setValueAtTime(vol, Math.max(t0 + 0.4, t0 + dur - 0.5));
+    g.gain.linearRampToValueAtTime(0.0001, t0 + dur);
+    o.connect(g); g.connect(master); g.connect(revDelay);
+    o.start(t0); o.stop(t0 + dur + 0.1);
+  }
+  function bassN(f, t0, dur) {
+    if (!musicOn || !master) return;
+    var o = f4AC.createOscillator(); var g = f4AC.createGain();
+    o.type = 'sine'; o.frequency.value = f;
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.linearRampToValueAtTime(0.16 * themeVol, t0 + 0.03);
+    g.gain.setValueAtTime(0.16 * themeVol, t0 + dur * 0.7);
+    g.gain.linearRampToValueAtTime(0.0001, t0 + dur);
+    o.connect(g); g.connect(master); o.start(t0); o.stop(t0 + dur + 0.05);
+  }
+  function kick(t) {
+    if (!musicOn || !master) return;
+    var o = f4AC.createOscillator(); var g = f4AC.createGain();
+    o.type = 'sine'; o.frequency.setValueAtTime(150, t); o.frequency.exponentialRampToValueAtTime(45, t + 0.12);
+    g.gain.setValueAtTime(0.2 * themeVol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.16);
+    o.connect(g); g.connect(master); o.start(t); o.stop(t + 0.2);
+  }
+  function snare(t) {
+    if (!musicOn || !master) return;
+    var s = f4AC.createBufferSource(); s.buffer = noise();
+    var bp = f4AC.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 1800;
+    var g = f4AC.createGain();
+    g.gain.setValueAtTime(0.1 * themeVol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.12);
+    s.connect(bp); bp.connect(g); g.connect(master); g.connect(revDelay);
+    s.start(t); s.stop(t + 0.15);
+  }
+  function hat(t, v) {
+    if (!musicOn || !master) return;
+    var s = f4AC.createBufferSource(); s.buffer = noise();
+    var hp = f4AC.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 7000;
+    var g = f4AC.createGain();
+    g.gain.setValueAtTime(v * themeVol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.04);
+    s.connect(hp); hp.connect(g); g.connect(master); s.start(t); s.stop(t + 0.06);
+  }
+  function tone(f, t0, dur, type, vol) {
+    if (!f4AC) return;
+    var o = f4AC.createOscillator(); var g = f4AC.createGain();
+    o.type = type; o.frequency.value = f;
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.linearRampToValueAtTime(vol, t0 + 0.02);
+    g.gain.setValueAtTime(vol, t0 + dur * 0.7);
+    g.gain.linearRampToValueAtTime(0.0001, t0 + dur);
+    o.connect(g); g.connect(master || f4AC.destination);
+    o.start(t0); o.stop(t0 + dur);
+  }
+  var SONGS = {
+    lord: { beat: 0.24, drums: true,
+      intro:  [[440,1],[523,1],[659,2],[0,1],[659,1],[523,2]],
+      verse:  [[659,2],[587,1],[523,1],[587,2],[440,2],[523,2],[587,2],[523,1],[440,1],[440,2],[0,2]],
+      chorus: [[784,1],[880,1],[784,1],[659,1],[784,2],[880,2],[659,1],[587,1],[659,2],[523,2],[440,2],[659,4]],
+      chords: [[220,261.63,329.63],[174.61,220,261.63],[196,261.63,329.63],[196,246.94,293.66]],
+      bass: [110, 87.31, 130.81, 98] },
+    plain: { beat: 0.3, drums: false,
+      intro:  [[146.83,2],[0,1],[146.83,1],[138.59,2],[130.81,4]],
+      verse:  [[146.83,2],[138.59,2],[130.81,2],[123.47,2],[146.83,2],[110,2],[123.47,2],[130.81,2]],
+      chorus: [[174.61,1],[164.81,1],[146.83,2],[130.81,2],[123.47,2],[146.83,1],[174.61,3],[130.81,2],[123.47,2],[146.83,4]],
+      chords: [[146.83,174.61,220],[116.54,146.83,174.61],[174.61,220,261.63],[130.81,164.81,196]],
+      bass: [73.42, 58.27, 87.31, 65.41] }
+  };
+  function melLen(m) { var t = 0; m.forEach(function (n) { t += n[1]; }); return t; }
+  function sched(sg, mel, t0, v, B) {
+    var b = 0;
+    mel.forEach(function (n) { if (n[0]) voice(n[0], t0 + b * B, n[1] * B * 0.9, v); b += n[1]; });
+    var bars = Math.ceil(b / 8);
+    for (var bi = 0; bi < bars; bi++) {
+      var ch = sg.chords[bi % 4];
+      ch.forEach(function (cf) { pad(cf, t0 + bi * 8 * B, 8 * B * 0.95, 0.045); });
+      var bf = sg.bass[bi % 4];
+      for (var q = 0; q < 4; q++) bassN(bf, t0 + bi * 8 * B + q * 2 * B, 1.6 * B);
+    }
+    if (sg.drums) {
+      for (var kk = 0; kk < bars * 8; kk++) {
+        var t = t0 + kk * B;
+        if (kk % 8 === 0 || kk % 8 === 4) kick(t);
+        if (kk % 8 === 2 || kk % 8 === 6) snare(t);
+        hat(t, kk % 2 ? 0.012 : 0.02);
+      }
+    }
+    return b;
+  }
+  function themeLoop() {
+    if (!themeOn || !master) return;
+    var AC = themeInit(); if (!AC) return;
+    if (themeTimer) { clearTimeout(themeTimer); themeTimer = null; }
+    var sg = SONGS[themeLord ? 'lord' : 'plain'];
+    var B = sg.beat;
+    var len = melLen(sg.intro) + 2 * (melLen(sg.verse) + melLen(sg.chorus));
+    var t = AC.currentTime + 0.1;
+    t += sched(sg, sg.intro,  t, 0.07, B);
+    t += sched(sg, sg.verse,  t, themeLord ? 0.10 : 0.085, B);
+    t += sched(sg, sg.chorus, t, themeLord ? 0.12 : 0.10, B);
+    t += sched(sg, sg.verse,  t, themeLord ? 0.10 : 0.085, B);
+    t += sched(sg, sg.chorus, t, themeLord ? 0.12 : 0.10, B);
+    themeTimer = setTimeout(themeLoop, len * B * 1000 + 500);
+  }
+  function playTheme(lord) { if (themeOn) return; themeOn = true; themeLord = !!lord; themeLoop(); }
+  window.f4MusicToggle = function () {
+    musicOn = !musicOn;
+    $('f4BtnS').textContent = musicOn ? '🎵 Музыка: вкл' : '🎵 Музыка: выкл';
+    $('f4SetMus').textContent = musicOn ? '🎵 Музыка: вкл' : '🎵 Музыка: выкл';
+    if (musicOn) playTheme(S.lord); else stopTheme();
+  };
+  window.f4SoundTest = function () {
+    var AC = themeInit();
+    if (!AC) { msg('🔊?'); return; }
+    tone(440, AC.currentTime + 0.05, 0.4, 'triangle', 0.25);
+    tone(660, AC.currentTime + 0.55, 0.4, 'triangle', 0.25);
+    msg('🔊 ✓');
+  };
+  document.addEventListener('pointerdown', function () { themeInit(); }, true);
+  function sting() {
+    try {
+      var AC = themeInit(); if (!AC) return;
+      var o = AC.createOscillator(); var g = AC.createGain();
+      o.type = 'sawtooth';
+      o.frequency.setValueAtTime(900, AC.currentTime);
+      o.frequency.exponentialRampToValueAtTime(60, AC.currentTime + 0.7);
+      g.gain.value = 0.15;
+      o.connect(master || AC.destination); o.start(); o.stop(AC.currentTime + 0.75);
+    } catch (e) {}
+  }
+
+  /* ===== ТЕЛЕФОН ===== */
+  var PHONE = {
+    1: 'Привет… это Верити. Серый. Не открывай двери, если что-то поёт. Это я пою. Держи дверь.',
+    2: 'Вторая ночь. Я считал шаги прошлой ночью. Их было 47. Кто-то шагает без ног.',
+    3: 'Я слышал шёпот в вентиляции. Он звал по именам. Он знал ТВОЁ.',
+    4: 'СЛУШАЙ. ЗА НАМИ ОХОТА. ОН ПРИСЫЛАЕТ ЛЮДЕЙ. ОНИ НЕ МИГАЮТ. ФОНАРИК — ЕДИНСТВЕННОЕ, ЧЕГО ОНИ БОЯТСЯ.',
+    5: 'Последняя ночь. Он выйдет на свет. Возьми лук и кокосовые стрелы. Целься в шляпу. Удачи.'
+  };
+  var phT = null;
+  function phoneShow(n) {
+    $('f4PhoneTitle').textContent = '📞 Телефон · ' + (n >= 4 ? 'LORD VERITY' : 'Верити');
+    $('f4Phone').style.display = 'block';
+    var txt = PHONE[n] || '';
+    var i = 0;
+    $('f4PhoneText').textContent = '';
+    speak(txt, n >= 4);
+    clearInterval(phT);
+    phT = setInterval(function () {
+      $('f4PhoneText').textContent = txt.slice(0, i++);
+      if (i > txt.length) clearInterval(phT);
+    }, 30);
+  }
+  function speak(text, deep) {
+    try {
+      if (!window.speechSynthesis) return;
+      var u = new SpeechSynthesisUtterance(text);
+      u.lang = 'ru-RU'; u.pitch = deep ? 0.2 : 0.55; u.rate = deep ? 0.75 : 0.95; u.volume = 0.9;
+      speechSynthesis.cancel(); speechSynthesis.speak(u);
+    } catch (e) {}
+  }
+  window.f4PhoneHide = function () { $('f4Phone').style.display = 'none'; };
+
+  /* ===== ТЕКСТУРЫ ===== */
+  var TX = {};
+  function ftex() {
+    if (TX.f) return TX.f;
+    var c = document.createElement('canvas'); c.width = c.height = 64;
+    var g = c.getContext('2d');
+    for (var y = 0; y < 2; y++) for (var x = 0; x < 2; x++) {
+      g.fillStyle = (x + y) % 2 ? '#4a4a4a' : '#2a2a2a';
+      g.fillRect(x * 32, y * 32, 32, 32);
+    }
+    var t = new THREE.CanvasTexture(c);
+    t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(6, 6); t.needsUpdate = true;
+    TX.f = t; return t;
+  }
+  function wtex() {
+    if (TX.w) return TX.w;
+    var c = document.createElement('canvas'); c.width = c.height = 64;
+    var g = c.getContext('2d');
+    g.fillStyle = '#5a5347'; g.fillRect(0, 0, 64, 64);
+    g.fillStyle = '#4e4840';
+    for (var i = 0; i < 64; i += 16) g.fillRect(i, 0, 7, 64);
+    var t = new THREE.CanvasTexture(c);
+    t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(4, 2); t.needsUpdate = true;
+    TX.w = t; return t;
+  }
+  function dispose(sc) {
+    if (!sc) return;
+    sc.traverse(function (o) {
+      if (o.geometry) o.geometry.dispose();
+      if (o.material) {
+        var mats = Array.isArray(o.material) ? o.material : [o.material];
+        mats.forEach(function (m) { m.dispose(); });
+      }
+    });
+    while (sc.children.length) sc.remove(sc.children[0]);
+  }
+
+  /* ===== МОДЕЛИ ПЕРСОНАЖЕЙ ===== */
+  function buildLord() {
+    var g = new THREE.Group();
+    var body = new THREE.Mesh(new THREE.BoxGeometry(0.95, 1.3, 0.55), M(0xd98a2b)); body.position.y = 1.05; g.add(body);
+    var head = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.62, 0.6), M(0xe8a03c)); head.position.y = 2; g.add(head);
+    var grin = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.16, 0.06), new THREE.MeshBasicMaterial({ color: 0xf5f0e6 })); grin.position.set(0, 1.88, 0.31); g.add(grin);
+    var eyeM = new THREE.MeshBasicMaterial({ color: 0x120800 });
+    var e1 = new THREE.Mesh(new THREE.SphereGeometry(0.06, 8, 8), eyeM); e1.position.set(-0.15, 2.1, 0.31); g.add(e1);
+    var e2 = e1.clone(); e2.position.x = 0.15; g.add(e2);
+    var hat = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.2, 0.34, 10), M(0xf3f0ea)); hat.position.y = 2.48; g.add(hat);
+    var brim = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.42, 0.05, 12), M(0xf3f0ea)); brim.position.y = 2.32; g.add(brim);
+    var band = new THREE.Mesh(new THREE.CylinderGeometry(0.21, 0.21, 0.08, 10), M(0xd9a800)); band.position.y = 2.36; g.add(band);
+    function arm(x) {
+      var a = new THREE.Group();
+      for (var i = 0; i < 3; i++) {
+        var seg = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.24, 0.2), M(i % 2 ? 0xe8c53c : 0xd9a800));
+        seg.position.y = -i * 0.26; a.add(seg);
+      }
+      var hand = new THREE.Mesh(new THREE.SphereGeometry(0.12, 8, 8), M(0xe8a03c)); hand.position.y = -0.84; a.add(hand);
+      a.position.set(x, 1.6, 0); return a;
+    }
+    var aL = arm(-0.62); aL.rotation.z = -0.5; g.add(aL);
+    var aR = arm(0.62); aR.rotation.z = -2.6; g.add(aR);
+    var l1 = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.9, 0.26), M(0xb87422)); l1.position.set(-0.26, 0.45, 0); g.add(l1);
+    var l2 = l1.clone(); l2.position.x = 0.26; g.add(l2);
+    var glow = new THREE.PointLight(0xffa030, 0.8, 6); glow.position.y = 1.8; g.add(glow);
+    g.visible = false; return g;
+  }
+  function buildGrey() {
+    var g = new THREE.Group();
+    var body = new THREE.Mesh(new THREE.BoxGeometry(0.9, 1.35, 0.55), M(0x556070)); body.position.y = 1.1; g.add(body);
+    var head = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.55, 0.55), M(0x46505e)); head.position.y = 2.05; g.add(head);
+    var e1 = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 0.35, 8), M(0x343d49)); e1.position.set(-0.22, 2.45, 0); e1.rotation.z = 0.2; g.add(e1);
+    var e2 = e1.clone(); e2.position.x = 0.22; e2.rotation.z = -0.2; g.add(e2);
+    var eyeM = new THREE.MeshBasicMaterial({ color: 0xfff0b0 });
+    var g1 = new THREE.Mesh(new THREE.SphereGeometry(0.075, 8, 8), eyeM); g1.position.set(-0.14, 2.12, 0.29); g.add(g1);
+    var g2 = g1.clone(); g2.position.x = 0.14; g.add(g2);
+    var mouth = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.09, 0.06), new THREE.MeshBasicMaterial({ color: 0x0a0a0a })); mouth.position.set(0, 1.92, 0.29); g.add(mouth);
+    function arm(x) {
+      var a = new THREE.Group();
+      var up = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.6, 0.2), M(0x4a5563)); up.position.y = -0.3; a.add(up);
+      var lo = new THREE.Mesh(new THREE.BoxGeometry(0.17, 0.45, 0.17), M(0x66707e)); lo.position.y = -0.8; a.add(lo);
+      var hand = new THREE.Mesh(new THREE.SphereGeometry(0.11, 8, 8), M(0x9aa4b0)); hand.position.y = -1.06; a.add(hand);
+      a.position.set(x, 1.65, 0); return a;
+    }
+    var aL = arm(-0.6); aL.rotation.z = 0.15; g.add(aL);
+    var aR = arm(0.6); aR.rotation.z = -0.15; g.add(aR);
+    var l1 = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.9, 0.26), M(0x3d4550)); l1.position.set(-0.26, 0.45, 0); g.add(l1);
+    var l2 = l1.clone(); l2.position.x = 0.26; g.add(l2);
+    g.visible = false; return g;
+  }
+  function buildServant() {
+    var g = new THREE.Group();
+    var l1 = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.85, 0.22), M(0x2e3a4a)); l1.position.set(-0.14, 0.42, 0); g.add(l1);
+    var l2 = l1.clone(); l2.position.x = 0.14; g.add(l2);
+    var s1 = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.12, 0.32), M(0x1c1c1c)); s1.position.set(-0.14, 0.06, 0.04); g.add(s1);
+    var s2 = s1.clone(); s2.position.x = 0.14; g.add(s2);
+    var body = new THREE.Mesh(new THREE.BoxGeometry(0.52, 0.85, 0.3), M(0xb84a3a)); body.position.y = 1.27; g.add(body);
+    var btn = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.5, 0.02), M(0xf0e0c0)); btn.position.set(0, 1.27, 0.16); g.add(btn);
+    function arm(x) {
+      var a = new THREE.Group();
+      var up = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.55, 0.16), M(0xb84a3a)); up.position.y = -0.27; a.add(up);
+      var lo = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.45, 0.14), M(0xd9b48a)); lo.position.y = -0.75; a.add(lo);
+      var hand = new THREE.Mesh(new THREE.SphereGeometry(0.11, 8, 8), M(0xd9b48a)); hand.position.y = -1.05; a.add(hand);
+      a.position.set(x, 1.62, 0); return a;
+    }
+    var aL = arm(-0.36); aL.rotation.z = 0.25; g.add(aL);
+    var aR = arm(0.36); aR.rotation.z = -0.25; g.add(aR);
+    var head = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.42, 0.4), M(0xd9b48a)); head.position.y = 1.92; g.add(head);
+    var hair = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.14, 0.42), M(0x2c2018)); hair.position.y = 2.12; g.add(hair);
+    var eyeM = new THREE.MeshBasicMaterial({ color: 0x101418 });
+    var e1 = new THREE.Mesh(new THREE.SphereGeometry(0.05, 6, 6), eyeM); e1.position.set(-0.1, 1.96, 0.21); g.add(e1);
+    var e2 = e1.clone(); e2.position.x = 0.1; g.add(e2);
+    g.visible = false; return g;
+  }
+
+  /* ===== СЦЕНА НОЧИ ===== */
+  function build() {
+    if (!R) R = new THREE.WebGLRenderer({ canvas: $('f4Cv'), antialias: true });
+    R.setSize(640, 400, false);
+    if (SC) dispose(SC);
+    SC = new THREE.Scene();
+    SC.background = new THREE.Color(0x090c10);
+    SC.fog = new THREE.Fog(0x090c10, 10, 42);
+    ROOML = [];
+    var ft = ftex(), wt = wtex();
+
+    var off = new THREE.Group(); SC.add(off);
+    var floor = new THREE.Mesh(new THREE.PlaneGeometry(16, 14), new THREE.MeshLambertMaterial({ map: ft, side: THREE.DoubleSide }));
+    floor.rotation.x = -Math.PI / 2; off.add(floor);
+    var ceil = new THREE.Mesh(new THREE.PlaneGeometry(16, 14), new THREE.MeshLambertMaterial({ color: 0x33302a, side: THREE.DoubleSide }));
+    ceil.rotation.x = Math.PI / 2; ceil.position.y = 4.2; off.add(ceil);
+    function wall(w, h, x, y, z, ry) {
+      var m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshLambertMaterial({ map: wt, side: THREE.DoubleSide }));
+      m.position.set(x, y, z); m.rotation.y = ry; off.add(m);
+    }
+    wall(16, 4.2, 0, 2.1, -7, 0);
+    wall(16, 4.2, 0, 2.1, 7, Math.PI);
+    wall(14, 4.2, -8, 2.1, 0, Math.PI / 2);
+    wall(14, 4.2, 8, 2.1, 0, -Math.PI / 2);
+    var desk = new THREE.Mesh(new THREE.BoxGeometry(4.6, 0.95, 1.2), M(0x2a241c)); desk.position.set(0, 0.47, -4); off.add(desk);
+    var mon = new THREE.Mesh(new THREE.BoxGeometry(1.6, 1, 0.14), M(0x141414)); mon.position.set(0, 1.55, -4); off.add(mon);
+    var monS = new THREE.Mesh(new THREE.PlaneGeometry(1.3, 0.8), new THREE.MeshBasicMaterial({ color: 0xb0c8e0, side: THREE.DoubleSide })); monS.position.set(0, 1.55, -3.92); off.add(monS);
+    var handL = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.18, 0.6), M(0xb08a5f)); handL.position.set(-0.7, 1.02, -3.6); off.add(handL);
+    var handR = handL.clone(); handR.position.x = 0.7; off.add(handR);
+    var cup = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.07, 0.2, 10), M(0xd9d9d9)); cup.position.set(1.6, 1.05, -3.7); off.add(cup);
+    var lamp = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.7, 0.25, 10), M(0x8a7448)); lamp.position.set(0, 4, 0); off.add(lamp);
+    DL = new THREE.Mesh(new THREE.BoxGeometry(0.22, 3.5, 2.7), M(0x3a2f22)); DL.position.set(-7.5, 5.6, 0); off.add(DL);
+    DR = new THREE.Mesh(new THREE.BoxGeometry(0.22, 3.5, 2.7), M(0x3a2f22)); DR.position.set(7.5, 5.6, 0); off.add(DR);
+    LAMP = new THREE.PointLight(0xffb060, 0.95, 20); LAMP.position.set(0, 3.8, 0); off.add(LAMP);
+    off.add(new THREE.AmbientLight(0x8890a0, 0.4));
+
+    ROOMS.forEach(function (r, i) {
+      var g = new THREE.Group(); g.position.set(r.x, 0, r.z); SC.add(g);
+      var f2 = new THREE.Mesh(new THREE.PlaneGeometry(9, 9), new THREE.MeshLambertMaterial({ map: ft, side: THREE.DoubleSide }));
+      f2.rotation.x = -Math.PI / 2; g.add(f2);
+      var c2 = new THREE.Mesh(new THREE.PlaneGeometry(9, 9), new THREE.MeshLambertMaterial({ color: 0x2c2c30, side: THREE.DoubleSide }));
+      c2.rotation.x = Math.PI / 2; c2.position.y = 4; g.add(c2);
+      function rw(w, h, x, z, ry) {
+        var m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshLambertMaterial({ map: wt, side: THREE.DoubleSide }));
+        m.position.set(x, 2, z); m.rotation.y = ry; g.add(m);
+      }
+      rw(9, 4, 0, -4.5, 0); rw(9, 4, 0, 4.5, Math.PI); rw(9, 4, -4.5, 0, Math.PI / 2); rw(9, 4, 4.5, 0, -Math.PI / 2);
+      var li = new THREE.PointLight(r.c, 0.8, 12); li.position.set(0, 3.2, 0); g.add(li); ROOML.push(li);
+      if (i === 0) {
+        var stage = new THREE.Mesh(new THREE.BoxGeometry(3, 0.6, 1), M(0x3a3128)); stage.position.set(0, 0.3, -2.6); g.add(stage);
+      }
+      if (i === 3) {
+        for (var kt = 0; kt < 3; kt++) {
+          var tb = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.8, 1.4), M(0x39332a)); tb.position.set(-2.5 + kt * 2.5, 0.4, -2); g.add(tb);
+        }
+      }
+      if (i === 4) {
+        for (var k2 = 0; k2 < 4; k2++) {
+          var cr = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), M(0x46392e)); cr.position.set(-2 + (k2 % 2) * 2, 0.5 + (k2 > 1 ? 1 : 0), -2.6 + (k2 > 1 ? 1.2 : 0)); g.add(cr);
+        }
+      }
+    });
+
+    PLAIN = buildGrey(); SC.add(PLAIN);
+    LORDV = buildLord(); SC.add(LORDV);
+    VER = PLAIN;
+    PEO = [buildServant(), buildServant()];
+    PEO.forEach(function (p) { SC.add(p); });
+
+    flashMesh = new THREE.SpotLight(0xffffff, 0, 30, 0.7, 0.4);
+    CAM = new THREE.PerspectiveCamera(72, 640 / 400, 0.1, 90);
+    CAM.position.set(0, 1.7, 2.6);
+    CAM.add(flashMesh);
+    flashMesh.target.position.set(0, 0, -5);
+    CAM.add(flashMesh.target);
+
+    CM = new THREE.PerspectiveCamera(72, 640 / 400, 0.1, 60);
+    applyCam();
+    showcase();
+  }
+  function stopTheme() { killAudio(); }
+  function showcase() {
+    if (!SC) return;
+    PLAIN.visible = true; PLAIN.position.set(-2.6, 0, -1.2); PLAIN.rotation.y = 0.3;
+    LORDV.visible = true; LORDV.position.set(2.6, 0, -1.2); LORDV.rotation.y = -0.3;
+    PEO[0].visible = true; PEO[0].position.set(4.4, 0, -0.6); PEO[0].rotation.y = -0.7;
+    PEO[1].visible = false;
+    CAM.position.set(0, 1.7, 3.4); CAM.rotation.set(0, 0, 0);
+  }
+  function applyCam() {
+    if (S.cam < 6) {
+      var r = ROOMS[S.cam];
+      CM.position.set(r.x, 3, r.z + 4.4); CM.lookAt(r.x, 1, r.z - 1);
+    } else if (S.cam === 6) { CM.position.set(-11, 1.8, 0); CM.lookAt(-7, 1.4, 0); }
+    else if (S.cam === 7) { CM.position.set(11, 1.8, 0); CM.lookAt(7, 1.4, 0); }
+    $('f4CamName').textContent =
+      S.cam < 6 ? ('Кам ' + (S.cam + 1) + ' · ' + CAMN[S.cam]) :
+      S.cam === 6 ? 'Кам 7 · Дверь слева' :
+      S.cam === 7 ? 'Кам 8 · Дверь справа' : '📺 Офис';
+  }
+  function placeVerity() {
+    if (S.vRoom < 0) { VER.visible = false; return; }
+    var x, z;
+    if (S.vRoom < 6) { x = ROOMS[S.vRoom].x + MLOC[S.vRoom][0]; z = ROOMS[S.vRoom].z + MLOC[S.vRoom][1]; }
+    else { x = (S.vRoom === 6) ? -5.9 : 5.9; z = 0.4; }
+    VER.position.set(x, 0, z); VER.visible = true;
+    VER.rotation.y = Math.atan2(-x, 2.4 - z);
+  }
+  /* Слуги стоят колонной: один за другим, лицом к офису */
+  function placePeople() {
+    PEO.forEach(function (p, i) {
+      var st = S.people[i];
+      if (!st) { p.visible = false; return; }
+      var x, z;
+      if (st.room < 6) { x = ROOMS[st.room].x + MLOC[st.room][0]; z = ROOMS[st.room].z + MLOC[st.room][1]; }
+      else { x = (st.room === 6) ? -5.4 : 5.4; z = 0.6; }
+      var dx = -x, dz = 2.4 - z;
+      var L = Math.hypot(dx, dz) || 1;
+      var off = i * 0.55;
+      p.position.set(x - dx / L * off, 0, z - dz / L * off);
+      p.visible = true;
+      p.rotation.y = Math.atan2(-x, 2.4 - z);
+    });
+  }
+  function buildCamRow() {
+    var box = $('f4Cams'); box.innerHTML = '';
+    for (var i = 0; i < 8; i++) {
+      (function (i) {
+        var b = document.createElement('button');
+        b.textContent = (i + 1) + ' ' + (i < 6 ? CAMN[i] : (i === 6 ? 'Дверь Л' : 'Дверь П'));
+        b.onclick = function () { f4SetCam(i); };
+        box.appendChild(b);
+      })(i);
+    }
+    var ob = document.createElement('button');
+    ob.textContent = '📺 Офис';
+    ob.onclick = function () { f4SetCam(9); };
+    box.appendChild(ob);
+  }
+  function doorBtns() {
+    $('f4BtnL').textContent = S.dL ? '🚪 Слева: ЗАКРЫТА' : '🚪 Дверь слева';
+    $('f4BtnR').textContent = S.dR ? '🚪 Справа: ЗАКРЫТА' : '🚪 Дверь справа';
+    $('f4BtnM').textContent = S.mon ? '📺 Офис' : '📺 Камеры';
+    $('f4BtnF').textContent = S.flash ? '🔦 Свет ВКЛ' : '🔦 Фонарик';
+    $('f4BtnF').classList.toggle('hot', S.flash);
+    $('f4Cams').style.display = S.mon ? 'block' : 'none';
+    $('f4CamName').style.display = S.mon ? 'block' : 'none';
+  }
+  function msg(t) { $('f4Msg').textContent = t; }
+  function hud() {
+    if (S.walkMode) { $('f4Hud').textContent = '☀ День ' + S.night + ' · ищи Верити' + (NC ? ' · noclip' : ''); return; }
+    if (S.wasWalk && S.running) { $('f4Hud').textContent = (S.hour === 0 ? '12' : S.hour) + ' AM · 🚶 ходьба · Энергия: ' + Math.max(0, Math.round(S.power)) + '%' + (NC ? ' · noclip' : ''); return; }
+    $('f4Hud').textContent = (S.hour === 0 ? '12' : S.hour) + ' AM · Энергия: ' +
+      Math.max(0, Math.round(S.power)) + '%' + (S.god ? ' ⚡' : '') + (S.flash ? ' 🔦' : '');
+  }
+
+  /* ===== ПРОГРЕСС (по аккаунту) ===== */
+  function unlocked() {
+    var n = 1;
+    try { n = parseInt(localStorage.getItem(k('lvNights')) || '1', 10) || 1; } catch (e) {}
+    return Math.min(5, n);
+  }
+  function getEnds() { try { return JSON.parse(localStorage.getItem(k('lvEnds')) || '{}'); } catch (e) { return {}; } }
+  function markEnd(m) { var e = getEnds(); e[m] = 1; localStorage.setItem(k('lvEnds'), JSON.stringify(e)); }
+  function allEnds() { var e = getEnds(); return !!e.easy && !!e.mid && !!e.hard; }
+
+  /* ===== ПЕРСОНАЖИ И РЕЖИМЫ ===== */
+  var CHARS = [
+    { id: 'max', name: '🧢 Макс', desc: 'Двери тратят меньше (0,6%)' },
+    { id: 'nika', name: '🎧 Ника', desc: 'Камеры тратят меньше' }
+  ];
+  var MODES = [
+    { id: 'easy', name: '☀ Лёгкий', desc: 'концовка ПЛОХАЯ · монстр медленный' },
+    { id: 'mid', name: '🌤 Средний', desc: 'концовка ХОРОШАЯ · баланс' },
+    { id: 'hard', name: '🔥 Тяжёлый', desc: 'концовка ИМБОВАЯ · монстр быстрый' }
+  ];
+  function mMul() { return S.mode === 'easy' ? 0.7 : (S.mode === 'hard' ? 1.4 : 1); }
+  function mSpd() { return S.mode === 'easy' ? 1.35 : (S.mode === 'hard' ? 0.75 : 1); }
+  window.f4PickChar = function (id) { S.char = id; renderChars(); };
+  window.f4PickMode = function (id) { S.mode = id; renderModes(); };
+  function renderChars() {
+    var box = $('f4Chars'); box.innerHTML = '';
+    CHARS.forEach(function (c) {
+      var b = document.createElement('button');
+      b.style.cssText = 'padding:7px 11px;background:' + (S.char === c.id ? '#3a2f14' : '#1a2026') +
+        ';color:' + (S.char === c.id ? '#ffd24a' : '#ccc') + ';border:1px solid ' + (S.char === c.id ? '#ffd24a' : '#444') +
+        ';border-radius:8px;cursor:pointer;font-size:12px';
+      b.innerHTML = '<b>' + c.name + '</b> <span style="color:#9aa4b0">' + c.desc + '</span>';
+      b.onclick = function () { f4PickChar(c.id); };
+      box.appendChild(b);
+    });
+  }
+  function renderModes() {
+    var box = $('f4Modes'); box.innerHTML = '';
+    MODES.forEach(function (m) {
+      var e = getEnds();
+      var b = document.createElement('button');
+      var col = m.id === 'easy' ? '#b06a6a' : (m.id === 'hard' ? '#ff9a4a' : '#8fd4ff');
+      b.style.cssText = 'padding:7px 11px;background:' + (S.mode === m.id ? '#2a2a14' : '#1a2026') +
+        ';color:' + (S.mode === m.id ? '#ffd24a' : col) + ';border:1px solid ' + (S.mode === m.id ? '#ffd24a' : '#444') +
+        ';border-radius:8px;cursor:pointer;font-size:12px';
+      b.innerHTML = '<b>' + m.name + '</b>' + (e[m.id] ? ' 🎬' : '') + ' <span style="color:#9aa4b0">' + m.desc + '</span>';
+      b.onclick = function () { f4PickMode(m.id); };
+      box.appendChild(b);
+    });
+  }
+
+  /* ===== МЕНЮ ===== */
+  function renderMenu() {
+    var u = unlocked();
+    var box = $('f4Nights'); box.innerHTML = '';
+    for (var i = 1; i <= 5; i++) {
+      (function (i) {
+        var b = document.createElement('button');
+        if (i <= u) { b.className = 'open'; b.innerHTML = String(i); b.onclick = function () { S.night = i; }; }
+        else { b.className = 'lock'; b.innerHTML = '🔒'; }
+        box.appendChild(b);
+      })(i);
+    }
+    renderChars(); renderModes();
+    $('f4UserBtn').textContent = USER ? ('👤 ' + USER + ' · сменить') : '👤 Гость · войти';
+    $('f4MsgBtn').style.display = USER ? 'inline-block' : 'none';
+    var hasC = !!localStorage.getItem(k('lvCustom'));
+    var cb = $('f4CustomBtn');
+    if (!cb) {
+      cb = document.createElement('button');
+      cb.id = 'f4CustomBtn';
+      cb.style.cssText = 'padding:10px 20px;background:#1a2026;color:#8fd4ff;border:1px solid #444;border-radius:6px;cursor:pointer;font-size:13px;margin-top:6px';
+      $('f4Menu').appendChild(cb);
+    }
+    cb.onclick = function () { build(); startCustomNight(); };
+    cb.style.display = hasC ? 'inline-block' : 'none';
+    cb.textContent = '🧪 МОЯ НОЧЬ';
+    var ab = $('f4AdminBtn');
+    if (!ab) {
+      ab = document.createElement('button');
+      ab.id = 'f4AdminBtn';
+      ab.style.cssText = 'padding:10px 20px;background:#12241a;color:#7dff9a;border:1px solid #2f5c42;border-radius:6px;cursor:pointer;font-size:13px;margin-top:6px';
+      $('f4Menu').appendChild(ab);
+    }
+    ab.onclick = function () { $('f4Admin').style.display = 'flex'; updateWalkBtn(); };
+    ab.style.display = allEnds() ? 'inline-block' : 'none';
+    ab.textContent = '⚙ АДМИН-ПАНЕЛЬ';
+    buildCamRow();
+    showcase();
+  }
+  function hideOv() {
+    $('f4Menu').style.display = 'none';
+    ['f4Pause', 'f4Death', 'f4Boss', 'f4End', 'f4Admin', 'f4Pz', 'f4Set', 'f4MsgApp'].forEach(function (id) { $(id).style.display = 'none'; });
+  }
+
+  /* ===== НОЧЬ ===== */
+  function startNight(n) {
+    killAudio();
+    S = { running:true, walkMode:false, paused:false, night:n, mode:S.mode, lord:n >= 4, char:S.char || 'max',
+      mon:false, cam:9, hour:0, sec:0, power:100, god:false, dL:false, dR:false, flash:false,
+      vRoom:-1, vMoveT:rnd(12, 18), vDoorT:0, vCool:0, people:peoFor(n), pMoveT:10,
+      dead:false, won:false, blackout:false, bt:0, custom:false, edDrain:false,
+      nextIsBoss:false, nextIsNight:false, bossOn:false, wasWalk:false };
+    hideOv();
+    VER = S.lord ? LORDV : PLAIN;
+    LAMP.intensity = 1; SC.fog.near = 10; SC.fog.far = 42;
+    ROOML.forEach(function (l) { l.intensity = 0.8; });
+    PLAIN.visible = false; LORDV.visible = false;
+    PEO.forEach(function (p) { p.visible = false; });
+    placeVerity(); placePeople();
+    yaw = 0; doorBtns(); updateWalkBtn();
+    msg('Ночь ' + n + ' · 12 AM… ' + (S.lord ? 'Лорд Верити уже поёт где-то' : 'он уже ходит'));
+    hud();
+    if (logicId) clearInterval(logicId);
+    logicId = setInterval(logic, 1000);
+    phoneShow(n);
+    themeVol = 0.4; playTheme(S.lord);
+  }
+  /* Слуги появляются с 4-й ночи: одна, с 5-й — две */
+  function peoFor(n) {
+    if (n < 4) return [];
+    var count = (n >= 5) ? 2 : 1;
+    var arr = [];
+    for (var i = 0; i < count; i++) arr.push({ room: rnd(1, 2), atDoor: false, doorT: 0, from: 1 });
+    return arr;
+  }
+  window.f4Door = function (i) {
+    if (!S.running || S.dead || S.won) return;
+    if (i === 0) S.dL = !S.dL; else S.dR = !S.dR;
+    doorBtns();
+  };
+  window.f4Monitor = function () {
+    if (!S.running || S.dead || S.won) return;
+    S.mon = !S.mon; doorBtns();
+  };
+  window.f4SetCam = function (i) {
+    if (!S.mon || !S.running || ED.cams[i] === false) return;
+    S.cam = i; applyCam();
+  };
+  window.f4Flash = function () {
+    if (!S.running || S.dead || S.won) return;
+    S.flash = !S.flash; doorBtns();
+    if (S.flash) {
+      S.people.forEach(function (p) {
+        if (!p) return;
+        var vis = S.mon && (p.room === S.cam || (p.atDoor && S.cam === (p.room === 6 ? 6 : 7)));
+        if (vis) { p.room = p.from || 1; p.atDoor = false; msg('🔦 ✓'); }
+      });
+      if (S.mon) flashMesh.intensity = 2.4;
+      hud();
+      setTimeout(function () {
+        S.flash = false; flashMesh.intensity = 0; doorBtns(); hud();
+      }, 2500);
+    }
+  };
+  window.f4ToMenu = function () {
+    S.running = false; S.walkMode = false; S.paused = false; S.bossOn = false; S.wasWalk = false;
+    if (logicId) { clearInterval(logicId); logicId = null; }
+    killAudio(); hideOv();
+    $('f4Menu').style.display = 'flex';
+    renderMenu(); msg('');
+  };
+  window.f4NextAction = function () {
+    $('f4Pause').style.display = 'none';
+    if (S.nextIsBoss) { build(); bossStart(); }
+    else if (S.nextIsNight) { build(); startNight(Math.min(5, S.night + 1)); }
+    else { startWalkDay(S.night); }
+  };
+
+  /* ===== ПАУЗА ===== */
+  window.f4PauseGame = function () {
+    if (S.paused || (!S.running && !S.walkMode)) return;
+    S.paused = true;
+    if (logicId) { clearInterval(logicId); logicId = null; }
+    killAudio();
+    $('f4Pz').style.display = 'flex';
+  };
+  window.f4Resume = function () {
+    if (!S.paused) return;
+    S.paused = false;
+    $('f4Pz').style.display = 'none';
+    if (S.running) {
+      logicId = setInterval(logic, 1000);
+      themeVol = S.vDoorT > 0 ? 1 : 0.4;
+      playTheme(S.lord);
+    }
+  };
+  window.f4PzMenu = function () { S.paused = false; $('f4Pz').style.display = 'none'; f4ToMenu(); };
+
+  /* ===== РЕДАКТОР НОЧИ ===== */
+  var ED = { spd:15, doorW:4, peo:0, lord:false, drain:false, cams:[1,1,1,1,1,1,1,1] };
+  function f4EditOpen() {
+    $('f4Menu').style.display = 'none';
+    $('f4Edit').style.display = 'block';
+    var c = $('f4EdCams'); c.innerHTML = '';
+    for (var i = 0; i < 8; i++) {
+      var lb = document.createElement('label');
+      var cb = document.createElement('input');
+      cb.type = 'checkbox'; cb.checked = !!ED.cams[i];
+      cb.onchange = function (ix) { return function () { ED.cams[ix] = this.checked ? 1 : 0; }; }(i);
+      lb.appendChild(cb);
+      lb.appendChild(document.createTextNode(' ' + (i + 1) + ' ' + (i < 6 ? CAMN[i] : (i === 6 ? 'Дверь Л' : 'Дверь П'))));
+      c.appendChild(lb);
+    }
+    $('f4EdSpdV').textContent = ED.spd + '–' + (ED.spd + 6);
+    $('f4EdDoorV').textContent = ED.doorW;
+    $('f4EdPeoV').textContent = ED.peo;
+    $('f4EdSpd').oninput = function () { ED.spd = +this.value; $('f4EdSpdV').textContent = ED.spd + '–' + (ED.spd + 6); };
+    $('f4EdDoor').oninput = function () { ED.doorW = +this.value; $('f4EdDoorV').textContent = ED.doorW; };
+    $('f4EdPeo').oninput = function () { ED.peo = +this.value; $('f4EdPeoV').textContent = ED.peo; };
+    $('f4EdLord').checked = ED.lord; $('f4EdLord').onchange = function () { ED.lord = this.checked; };
+    $('f4EdDrain').checked = ED.drain; $('f4EdDrain').onchange = function () { ED.drain = this.checked; };
+  }
+  window.f4EditOpen = f4EditOpen;
+  window.f4EditTest = function () { $('f4Edit').style.display = 'none'; build(); startCustomNight(); };
+  window.f4EditSave = function () {
+    localStorage.setItem(k('lvCustom'), JSON.stringify(ED));
+    $('f4EdMsg').textContent = '💾 Сохранено! Кнопка «МОЯ НОЧЬ» в меню.';
+    renderMenu();
+  };
+  window.f4EditClose = function () { $('f4Edit').style.display = 'none'; $('f4Menu').style.display = 'flex'; renderMenu(); };
+  function startCustomNight() {
+    try { var saved = JSON.parse(localStorage.getItem(k('lvCustom'))); if (saved) ED = saved; } catch (e) {}
+    killAudio();
+    S = { running:true, walkMode:false, paused:false, night:Math.min(5, unlocked()), mode:S.mode, lord:ED.lord, char:S.char || 'max',
+      mon:false, cam:9, hour:0, sec:0, power:100, god:false, dL:false, dR:false, flash:false,
+      vRoom:-1, vMoveT:rnd(ED.spd, ED.spd + 6), vDoorT:0, vCool:0, people:[], pMoveT:10,
+      dead:false, won:false, blackout:false, bt:0, custom:true, edDrain:ED.drain,
+      nextIsBoss:false, nextIsNight:false, bossOn:false, wasWalk:false };
+    for (var i = 0; i < ED.peo; i++) S.people.push({ room: rnd(1, 2), atDoor: false, doorT: 0, from: 1 });
+    VER = ED.lord ? LORDV : PLAIN;
+    hideOv();
+    LAMP.intensity = 1; SC.fog.near = 10; SC.fog.far = 42;
+    ROOML.forEach(function (l) { l.intensity = 0.8; });
+    PLAIN.visible = false; LORDV.visible = false;
+    PEO.forEach(function (p) { p.visible = false; });
+    placeVerity(); placePeople();
+    yaw = 0; doorBtns(); updateWalkBtn();
+    msg('🧪 Моя ночь · 12 AM…');
+    hud();
+    if (logicId) clearInterval(logicId);
+    logicId = setInterval(logic, 1000);
+    themeVol = 0.4; playTheme(ED.lord);
+  }
+
+  /* ===== МЕССЕНДЖЕР (только с аккаунтом) ===== */
+  var MSGV = { phone:'', code:'', peer:'VERITY' };
+  var CHAT_REPLIES = [
+    'Слышно, как я пою? Тогда не открывай двери.',
+    'Я в вентиляции. Шучу. Или нет.',
+    'Ты услышал шорох? Это не мыши.',
+    'Держи дверь до 6 AM — и мы в расчёте.',
+    'Фонарик слугам. Двери Лорду. Это всё, что я знаю.',
+    'Кокосовые стрелы — лучшее, что изобрело человечество.'
+  ];
+  var PEER_REPLIES = [
+    'Привет! Ты тоже эту ночь выживаешь?',
+    'Держи двери закрытыми. Серьёзно.',
+    'Я слышал пение у восточного крыла…',
+    'Если увидишь слугу — свети фонарём.',
+    'После 3 AM не отвечаю. Он слушает.',
+    'Кидай файл, посмотрю между сменами.'
+  ];
+  function contacts() { try { return JSON.parse(localStorage.getItem(k('lvContacts')) || '[]'); } catch (e) { return []; } }
+  function saveContacts(c) { localStorage.setItem(k('lvContacts'), JSON.stringify(c)); }
+  function threadLoad(peer) { try { return JSON.parse(localStorage.getItem(k('lvThread_' + peer)) || '[]'); } catch (e) { return []; } }
+  function threadSave(peer, arr) { try { localStorage.setItem(k('lvThread_' + peer), JSON.stringify(arr.slice(-60))); } catch (e) {} }
+  function favList() { try { return JSON.parse(localStorage.getItem(k('lvFav')) || '[]'); } catch (e) { return []; } }
+  function saveFav(f) { localStorage.setItem(k('lvFav'), JSON.stringify(f.slice(-40))); renderFav(); }
+
+  function f4ChatAdd(who, txt, skipSave) {
+    var box = $('f4ChatList');
+    var row = document.createElement('div');
+    row.style.cssText = 'margin:4px 0;display:flex;justify-content:space-between;gap:6px;align-items:flex-start';
+    var span = document.createElement('span');
+    var color = who === 'you' ? '#8fd4ff' : (who === 'sys' ? '#7dff9a' : '#ffd24a');
+    var name = who === 'you' ? 'Ты' : (who === 'sys' ? 'Система' : MSGV.peer);
+    span.innerHTML = '<b style="color:' + color + '">' + name + ':</b> ' + txt;
+    var star = document.createElement('button');
+    star.textContent = '☆';
+    star.title = 'В избранное';
+    star.style.cssText = 'background:none;border:none;color:#ffd24a;cursor:pointer;font-size:14px;flex-shrink:0;padding:0 2px';
+    star.onclick = function () {
+      var f = favList();
+      if (f.indexOf(txt) < 0) { f.push(txt); saveFav(f); star.textContent = '★'; msg('⭐ В избранное'); }
+    };
+    row.appendChild(span); row.appendChild(star);
+    box.appendChild(row);
+    box.scrollTop = box.scrollHeight;
+    if (!skipSave) { var arr = threadLoad(MSGV.peer); arr.push({ w: who, t: txt }); threadSave(MSGV.peer, arr); }
+  }
+  function renderFav() {
+    var box = $('f4FavList'); box.innerHTML = '';
+    var f = favList();
+    if (!f.length) { box.innerHTML = '<span style="color:#6a7480">Пока пусто — жми ☆ у сообщений</span>'; return; }
+    f.forEach(function (t, i) {
+      var d = document.createElement('div');
+      d.style.cssText = 'margin:3px 0;color:#e8d9a0;word-break:break-word';
+      d.appendChild(document.createTextNode('★ ' + t.replace(/<[^>]*>/g, '') + ' '));
+      var del = document.createElement('span');
+      del.textContent = '✖';
+      del.style.cssText = 'color:#ff8080;cursor:pointer';
+      del.onclick = function () { var arr = favList(); arr.splice(i, 1); saveFav(arr); };
+      d.appendChild(del);
+      box.appendChild(d);
+    });
+  }
+  function renderContacts() {
+    var box = $('f4Contacts'); box.innerHTML = '';
+    var list = [['VERITY', '🎩 Верити']].concat(contacts().map(function (c) { return [c, '👤 ' + c]; }));
+    list.forEach(function (p) {
+      var b = document.createElement('button');
+      b.textContent = p[1];
+      var act = MSGV.peer === p[0];
+      b.style.cssText = 'padding:4px 9px;background:' + (act ? '#2a3a2a' : '#1a2026') +
+        ';color:' + (act ? '#7dff9a' : '#ccc') + ';border:1px solid ' + (act ? '#7dff9a' : '#444') +
+        ';border-radius:12px;cursor:pointer;font-size:11px';
+      b.onclick = function () { f4ChatOpen(p[0]); };
+      box.appendChild(b);
+    });
+  }
+  function f4ChatOpen(peer) {
+    MSGV.peer = peer;
+    $('f4ChatList').innerHTML = '';
+    threadLoad(peer).forEach(function (m) { f4ChatAdd(m.w, m.t, true); });
+    f4ChatAdd('sys', peer === 'VERITY'
+      ? 'Личный канал с Верити. Пиши — он ответит.'
+      : 'Личный канал с игроком ' + peer + '.', true);
+    renderContacts();
+  }
+  window.f4MsgOpen = function () {
+    if (!USER) { msg('💬 Мессенджер и SMS — только для аккаунтов'); return; }
+    $('f4MsgApp').style.display = 'flex';
+    $('f4MsgErr').textContent = '';
+    var done = !!localStorage.getItem(k('lvMsgPhone'));
+    $('f4MsgPhoneBox').style.display = done ? 'none' : 'block';
+    $('f4SmsFile').style.display = 'none';
+    $('f4MsgCodeBox').style.display = 'none';
+    $('f4ChatBox').style.display = done ? 'block' : 'none';
+    $('f4AddBox').style.display = 'none';
+    $('f4FavBox').style.display = 'none';
+    if (done) { renderFav(); f4ChatOpen(MSGV.peer || 'VERITY'); }
+  };
+  window.f4MsgSendCode = function () {
+    var p = $('f4MsgPhone').value.trim();
+    if (p.replace(/\D/g, '').length < 10) { $('f4MsgErr').textContent = 'Введи номер телефона (минимум 10 цифр)'; return; }
+    MSGV.phone = p;
+    MSGV.code = String(rnd(1000, 9999));
+    localStorage.setItem(k('lvSms'), MSGV.code);
+    $('f4SmsTxt').textContent = 'SMS · ' + new Date().toLocaleTimeString('ru-RU') +
+      '\nОт: VERITY\nТелефон: ' + p + '\nТвой код: ' + MSGV.code + '\nНикому не показывай этот код.';
+    $('f4SmsFile').style.display = 'block';
+    $('f4MsgCodeBox').style.display = 'block';
+    $('f4MsgErr').textContent = '';
+    msg('📩 Код пришёл в SMS-файл');
+  };
+  window.f4MsgVerify = function () {
+    if ($('f4MsgCode').value.trim() !== localStorage.getItem(k('lvSms'))) {
+      $('f4MsgErr').textContent = 'Неверный код — открой SMS-файл выше';
+      return;
+    }
+    localStorage.setItem(k('lvMsgPhone'), MSGV.phone);
+    $('f4MsgPhoneBox').style.display = 'none';
+    $('f4MsgCodeBox').style.display = 'none';
+    $('f4SmsFile').style.display = 'none';
+    $('f4ChatBox').style.display = 'block';
+    MSGV.peer = 'VERITY';
+    f4ChatOpen('VERITY');
+    f4ChatAdd('ver', 'Телефон ' + MSGV.phone + ' подтверждён. Теперь я могу писать тебе. Не открывай двери.');
+    $('f4MsgErr').textContent = '';
+    msg('💬 Телефон подтверждён');
+  };
+  window.f4AddToggle = function () {
+    var b = $('f4AddBox');
+    b.style.display = (b.style.display === 'none' || !b.style.display) ? 'block' : 'none';
+    $('f4MsgErr').textContent = '';
+  };
+  window.f4ContactAdd = function () {
+    var ph = $('f4AddPhone').value.trim().replace(/\D/g, '');
+    if (ph.length < 10) { $('f4MsgErr').textContent = 'Введите номер (минимум 10 цифр)'; return; }
+    var found = null;
+    Object.keys(users()).forEach(function (name) {
+      var p = localStorage.getItem('lvMsgPhone_' + name);
+      if (p && p.replace(/\D/g, '') === ph) found = name;
+    });
+    if (!found) { $('f4MsgErr').textContent = 'Этот номер не в мессенджере — игрок должен подтвердить телефон'; return; }
+    if (found === USER) { $('f4MsgErr').textContent = 'Это твой собственный номер'; return; }
+    var c = contacts();
+    if (c.indexOf(found) < 0) c.push(found);
+    saveContacts(c);
+    $('f4AddPhone').value = '';
+    $('f4AddBox').style.display = 'none';
+    renderContacts();
+    f4ChatOpen(found);
+    f4ChatAdd('sys', 'Игрок ' + USER + ' добавил вас в контакты.');
+    msg('💬 Игрок ' + found + ' добавлен');
+  };
+  window.f4FavToggle = function () {
+    var b = $('f4FavBox');
+    b.style.display = (b.style.display === 'none' || !b.style.display) ? 'block' : 'none';
+    if (b.style.display === 'block') renderFav();
+  };
+  window.f4ChatSend = function () {
+    var t = $('f4ChatInput').value.trim();
+    if (!t) return;
+    f4ChatAdd('you', t.replace(/</g, '&lt;'));
+    $('f4ChatInput').value = '';
+    var rep = MSGV.peer === 'VERITY' ? CHAT_REPLIES : PEER_REPLIES;
+    setTimeout(function () {
+      f4ChatAdd('ver', rep[rnd(0, rep.length - 1)]);
+    }, 700);
+  };
+  /* Отправка файлов с устройства */
+  window.f4FilePick = function () { $('f4FileInp').click(); };
+  function f4FilesChange() {
+    var inp = $('f4FileInp');
+    for (var i = 0; i < inp.files.length; i++) {
+      (function (f) {
+        var label = '📎 ' + f.name + ' (' + Math.max(1, Math.round(f.size / 1024)) + ' КБ)';
+        if (f.size <= 150 * 1024) {
+          var rd = new FileReader();
+          rd.onload = function () {
+            f4ChatAdd('you', '<a href="' + rd.result + '" download="' + f.name + '" style="color:#8fd4ff">' + label + '</a> — в избранное можно сохранить имя файла');
+          };
+          rd.readAsDataURL(f);
+        } else {
+          f4ChatAdd('you', label + ' — слишком большой, отправлено без вложения');
+        }
+      })(inp.files[i]);
+    }
+    inp.value = '';
+  }
+
+  /* ===== ДВИЖЕНИЕ МОНСТРОВ ===== */
+  function moveVerity() {
+    if (S.vRoom < 0) { S.vRoom = rnd(0, 5); }
+    else {
+      var opts = ADJ[S.vRoom].slice();
+      opts = opts.filter(function (o) { return o > 5 ? Math.random() < 0.5 : true; });
+      if (!opts.length) opts = [0];
+      S.vRoom = opts[rnd(0, opts.length - 1)];
+    }
+    placeVerity();
+    if (S.vRoom >= 6) {
+      S.vDoorT = S.custom ? ED.doorW : 4;
+      themeVol = 1;
+      if (S.lord) {
+        msg('🎩 ' + (S.vRoom === 6 ? 'LORD VERITY У ЛЕВОЙ ДВЕРИ' : 'LORD VERITY У ПРАВОЙ ДВЕРИ'));
+        speak(rnd(0, 2) ? 'Слышно, как я пою? Закрой дверь' : 'Я пришёл за тобой', true);
+      } else {
+        msg('⚠ ' + (S.vRoom === 6 ? 'ВЕРИТИ У ЛЕВОЙ ДВЕРИ' : 'ВЕРИТИ У ПРАВОЙ ДВЕРИ'));
+        speak('Закрой дверь…');
+      }
+      playTheme(S.lord);
+    }
+    S.vMoveT = Math.max(4, Math.round((rnd(14, 20) - S.night * 1.5) * mSpd()));
+  }
+  /* Слуги выбирают одну цель и идут вместе, группой */
+  function movePeople() {
+    if (!S.people.length) return;
+    var first = S.people[0];
+    var opts;
+    if (first.room === 1) opts = [0, 3, 6];
+    else if (first.room === 2) opts = [0, 4, 7];
+    else opts = [1, 2];
+    var n = opts[rnd(0, opts.length - 1)];
+    S.people.forEach(function (p) {
+      if (!p) return;
+      if (n >= 6) { p.atDoor = true; p.from = p.room; p.doorT = 6; }
+      else { p.room = n; p.atDoor = false; }
+    });
+    placePeople();
+    if (n >= 6) {
+      msg('👣 Слуги у ' + (n === 6 ? 'левой' : 'правой') + ' двери — освети!');
+      speak('Мой гость у двери', true);
+    }
+    S.pMoveT = Math.max(4, 10 - S.night);
+  }
+
+  /* ===== СМЕРТЬ И ПОБЕДА ===== */
+  function caught() {
+    S.dead = true; S.running = false; S.wasWalk = false;
+    if (logicId) { clearInterval(logicId); logicId = null; }
+    killAudio();
+    SC.fog.near = 10; SC.fog.far = 42;
+    LAMP.intensity = 1;
+    ROOML.forEach(function (l) { l.intensity = 0.8; });
+    VER.position.set(0, 0.2, 1.2); VER.visible = true; VER.rotation.y = 0;
+    sting();
+    msg(S.lord ? 'LORD VERITY ПОЁТ ПОСЛЕДНИЙ РАЗ' : 'ВЕРИТИ ПОЁТ ПОСЛЕДНИЙ РАЗ');
+    speak(S.lord ? 'Ты проиграл. Теперь ты поёшь со мной' : 'Двери не спасают. Никогда не спасали', S.lord);
+    $('f4DeathTxt').textContent = (S.custom ? '🧪 Моя ночь' : 'Ночь ' + S.night + ' · ' + S.mode.toUpperCase()) + ' провалена. Он допел свою песню.';
+    setTimeout(function () { $('f4Death').style.display = 'flex'; msg(''); }, 1500);
+  }
+  window.f4Retry = function () {
+    $('f4Death').style.display = 'none';
+    build();
+    if (S.custom) startCustomNight(); else startNight(S.night);
+  };
+  window.f4DeathMenu = function () { $('f4Death').style.display = 'none'; f4ToMenu(); };
+  function winNight() {
+    S.won = true; S.running = false; S.wasWalk = false;
+    if (logicId) { clearInterval(logicId); logicId = null; }
+    killAudio();
+    SC.fog.near = 10; SC.fog.far = 42;
+    LAMP.intensity = 1;
+    ROOML.forEach(function (l) { l.intensity = 0.8; });
+    S.nextIsBoss = S.night >= 5;
+    S.nextIsNight = false;
+    $('f4PauseBig').textContent = '6 AM';
+    $('f4PTxt').textContent = 'Ночь ' + S.night + ' пережита! День: найди Верити.';
+    var nb = $('f4NextBtn');
+    nb.textContent = S.nextIsBoss ? '⚔ БИТВА С LORD VERITY' : '☀ ДЕНЬ · НАЙТИ ВЕРИТИ';
+    nb.style.display = 'inline-block';
+    $('f4Pause').style.display = 'flex';
+    msg('');
+  }
+
+  /* ===== КОНЦОВКИ ===== */
+  var ENDS = {
+    easy: { ttl: 'ПЛОХАЯ КОНЦОВКА · «ПЕСНЯ НЕ КОНЧАЕТСЯ»', bg: 'radial-gradient(ellipse,#2a0808,#0a0202)', col: '#ff7a7a',
+      txt: 'Шляпа падает… но притворилась.\n\nLord Verity встаёт и улыбается шире обычного:\n— Ты выбрал лёгкий путь, Макс. Лёгкий путь — это мой путь.\n\nОн поёт последнюю ноту, и золотой свет затягивает офис. Всё превращается в ноты, потом в тишину.\n\nТы остаёшься у стола. Навсегда. Слушать песню.\n\nКОНЕЦ №1 · ПЛОХОЙ' },
+    mid: { ttl: 'ХОРОШАЯ КОНЦОВКА · «ТИХИЙ ДЕНЬ»', bg: 'linear-gradient(180deg,#0a1826,#1a2a3a)', col: '#8fd4ff',
+      txt: 'Шляпа раскалывается, свет гаснет.\n\nLord Verity садится на пол:\n— Свободен… наконец-то свободен…\n\nСерый Верити протягивает руку. Лорд жмёт её. Двое Верити уходят в вентиляцию.\n\nУтром звонит телефон. Потом тихое:\n— Спасибо. Не открывай двери, пока мы поём.\n\nКОНЕЦ №2 · ХОРОШИЙ' },
+    hard: { ttl: 'ИМБОВАЯ КОНЦОВКА · «ТЫ — НОВЫЙ LORD»', bg: 'radial-gradient(ellipse,#3a2808,#120a02)', col: '#ffd24a',
+      txt: 'Ты пробиваешь шляпу насквозь, из неё льётся золотой свет.\n\nLord Verity уменьшается… и становится обычным серым Верити.\n— Я… я не Лорд? Я просто… Верити?\n\nТы снимаешь кепку и поднимаешь золотую шляпу. Она сидит идеально.\n\nТеперь поёшь ты. Верити пьёт чай в офисе. Слуги просыпаются и уходят домой.\n\nТы — новый LORD VERITY.\n\nКОНЕЦ №3 · ИМБОВЫЙ' }
+  };
+  function drawEnd(mode) {
+    var cv = $('f4EndCv');
+    var g = cv.getContext('2d');
+    if (mode === 'easy') {
+      g.fillStyle = '#1a0404'; g.fillRect(0, 0, 520, 260);
+      var gr = g.createRadialGradient(260, 120, 10, 260, 120, 190);
+      gr.addColorStop(0, 'rgba(255,176,48,0.4)'); gr.addColorStop(1, 'rgba(255,176,48,0)');
+      g.fillStyle = gr; g.fillRect(0, 0, 520, 260);
+      g.fillStyle = '#d98a2b'; g.fillRect(222, 115, 40, 58);
+      g.fillStyle = '#e8a03c'; g.fillRect(227, 86, 30, 32);
+      g.fillStyle = '#f5f0e6'; g.fillRect(232, 102, 20, 7);
+      g.fillStyle = '#120800'; g.fillRect(234, 96, 5, 5); g.fillRect(244, 96, 5, 5);
+      g.fillStyle = '#f3f0ea'; g.fillRect(218, 66, 48, 7); g.fillRect(233, 52, 18, 14);
+      g.fillStyle = '#d9a800'; g.fillRect(233, 71, 18, 3);
+      g.fillStyle = '#ffd24a'; g.font = '22px Arial';
+      g.fillText('♪', 110, 75); g.fillText('♪', 380, 60); g.fillText('♪', 410, 140); g.fillText('♪', 90, 145);
+    } else if (mode === 'mid') {
+      g.fillStyle = '#0a1420'; g.fillRect(0, 0, 520, 260);
+      var gr2 = g.createRadialGradient(240, 130, 10, 240, 130, 180);
+      gr2.addColorStop(0, 'rgba(120,190,255,0.28)'); gr2.addColorStop(1, 'rgba(120,190,255,0)');
+      g.fillStyle = gr2; g.fillRect(0, 0, 520, 260);
+      g.fillStyle = '#d98a2b'; g.fillRect(210, 125, 28, 48);
+      g.fillStyle = '#e8a03c'; g.fillRect(214, 102, 20, 26);
+      g.fillStyle = '#f5f0e6'; g.fillRect(218, 114, 12, 4);
+      g.fillStyle = '#556070'; g.fillRect(260, 130, 28, 44);
+      g.fillStyle = '#46505e'; g.fillRect(264, 108, 20, 24);
+      g.fillStyle = '#fff0b0'; g.fillRect(268, 116, 4, 4); g.fillRect(276, 116, 4, 4);
+      g.fillStyle = '#4a5a66'; g.fillRect(400, 70, 80, 36);
+      g.fillStyle = '#2c3438';
+      for (var i = 0; i < 5; i++) g.fillRect(402, 75 + i * 6, 76, 3);
+    } else {
+      g.fillStyle = '#2a1a04'; g.fillRect(0, 0, 520, 260);
+      var gr3 = g.createRadialGradient(260, 130, 10, 260, 130, 240);
+      gr3.addColorStop(0, 'rgba(255,210,74,0.55)'); gr3.addColorStop(1, 'rgba(255,210,74,0)');
+      g.fillStyle = gr3; g.fillRect(0, 0, 520, 260);
+      g.fillStyle = '#5f6b7a'; g.fillRect(236, 130, 36, 52);
+      g.fillStyle = '#8a94a2'; g.fillRect(243, 108, 22, 24);
+      g.fillStyle = '#f3f0ea'; g.fillRect(228, 90, 50, 8); g.fillRect(241, 76, 24, 14);
+      g.fillStyle = '#d9a800'; g.fillRect(241, 96, 24, 3);
+      g.fillStyle = '#556070'; g.fillRect(150, 165, 26, 34);
+      g.fillStyle = '#46505e'; g.fillRect(154, 145, 16, 18);
+      g.fillStyle = '#fff0b0'; g.fillRect(158, 152, 3, 3); g.fillRect(165, 152, 3, 3);
+      g.fillStyle = '#ffd24a'; g.font = '20px Arial';
+      g.fillText('♪', 400, 80); g.fillText('♪', 100, 90);
+    }
+  }
+  window.f4ShowEnding = function () {
+    var e = ENDS[S.mode];
+    markEnd(S.mode);
+    killAudio();
+    S.running = false; S.walkMode = false; S.bossOn = false; S.wasWalk = false;
+    endFreeze = true;
+    $('f4End').style.background = e.bg;
+    $('f4EndTtl').textContent = e.ttl;
+    $('f4EndTtl').style.color = e.col;
+    $('f4EndTxt').textContent = e.txt;
+    drawEnd(S.mode);
+    $('f4End').style.display = 'flex';
+    speak('Конец', false);
+  };
+  window.f4PlayEnding = function () {
+    killAudio();
+    B.on = false; S.bossOn = false;
+    $('f4Boss').style.display = 'none';
+    f4ShowEnding();
+  };
+  window.f4EndClose = function () {
+    endFreeze = false;
+    $('f4End').style.display = 'none';
+    f4ToMenu();
+  };
+
+  /* ===== АДМИН-ПАНЕЛЬ ===== */
+  window.f4AdminUnlock = function () { localStorage.setItem(k('lvNights'), '5'); msg('🔓'); renderMenu(); };
+  window.f4AdminGod = function () {
+    S.god = !S.god;
+    $('f4A2').textContent = S.god ? '⚡ Бесконечная энергия: вкл' : '⚡ Бесконечная энергия: выкл';
+    msg('⚡');
+  };
+  window.f4AdminWin = function () { if (S.running && !S.dead) winNight(); };
+  window.f4AdminSummon = function () {
+    if (!S.running || S.dead) return;
+    S.vRoom = rnd(6, 7); placeVerity();
+    S.vDoorT = S.custom ? ED.doorW : 4;
+    themeVol = 1; msg('🎩'); playTheme(S.lord);
+  };
+  window.f4AdminEnd = function () { $('f4Admin').style.display = 'none'; f4PlayEnding(); };
+  window.f4AdminNoclip = function () {
+    NC = !NC;
+    $('f4A6').textContent = NC ? '🚶 Noclip: вкл' : '🚶 Noclip: выкл';
+    msg(NC ? '🚶 Noclip вкл' : '🚶 Noclip выкл');
+    hud(); updateWalkBtn();
+  };
+  function updateWalkBtn() {
+    $('f4A7').textContent = S.wasWalk ? '👣 Ходьба WASD: выкл' : '👣 Ходьба WASD: вкл';
+  }
+  window.f4AdminWalk = function () {
+    $('f4Admin').style.display = 'none';
+    if (S.walkMode) { f4ToMenu(); return; }
+    if (S.running) {
+      S.wasWalk = !S.wasWalk;
+      if (S.wasWalk) {
+        S.mon = false; doorBtns();
+        CAM.position.set(0, 1.7, 2.6);
+        msg('🚶 Ходьба WASD: вкл' + (NC ? ' · noclip' : ''));
+      } else {
+        CAM.position.set(0, 1.7, 2.6);
+        msg('🚶 Ходьба выключена — ты снова за столом');
+      }
+      updateWalkBtn();
+      return;
+    }
+    startWalkDay(S.night || 1);
+  };
+  /* Ходьба по ночному замку: без noclip — только офис, с noclip — весь замок */
+  function nightWalkFrame() {
+    var sp = 0.09;
+    var fx = -Math.sin(yaw), fz = -Math.cos(yaw);
+    var dx = 0, dz = 0;
+    if (KH['w'] || KH['ц']) { dx += fx; dz += fz; }
+    if (KH['s'] || KH['ы']) { dx -= fx; dz -= fz; }
+    if (KH['a'] || KH['ф']) { dx += fz; dz -= fx; }
+    if (KH['d'] || KH['в']) { dx -= fz; dz += fx; }
+    var len = Math.hypot(dx, dz);
+    if (len > 0) {
+      CAM.position.x += dx / len * sp;
+      CAM.position.z += dz / len * sp;
+      if (NC) {
+        CAM.position.x = Math.max(-34, Math.min(34, CAM.position.x));
+        CAM.position.z = Math.max(-28, Math.min(28, CAM.position.z));
+      } else {
+        CAM.position.x = Math.max(-6.2, Math.min(6.2, CAM.position.x));
+        CAM.position.z = Math.max(-5.2, Math.min(5.2, CAM.position.z));
+      }
+    }
+    CAM.position.y = 1.7;
+    CAM.rotation.set(0, yaw, 0);
+  }
+  window.f4AdminReset = function () {
+    try { localStorage.removeItem(k('lvNights')); localStorage.removeItem(k('lvCustom')); } catch (e) {}
+    S.god = false;
+    $('f4A2').textContent = '⚡ Бесконечная энергия: выкл';
+    $('f4Admin').style.display = 'none';
+    renderMenu(); msg('🗑');
+  };
+  window.f4AdminClose = function () { $('f4Admin').style.display = 'none'; };
+  /* ===== БИТВА (3D) ===== */
+  var BSC = null, BL = null, BMIN = [], BNOT = [], BARR = [];
+  var B = { on:false, hp:1000, maxhp:1000, me:100, px:0, pz:8, cool:120, sumCool:240, hurtT:0, t:0 };
+  var bDownX = 0, bDownT = 0, bRay = null;
+
+  function bMsg3(t) { $('f4BossMsg').textContent = t; }
+
+  function showBossBtn(label, fn) {
+    var b = $('f4BossDone');
+    b.textContent = label;
+    b.style.display = 'inline-block';
+    b.onclick = fn;
+  }
+
+  function bossBuild() {
+    if (!R) R = new THREE.WebGLRenderer({ canvas: $('f4Cv'), antialias: true });
+    R.setSize(640, 400, false);
+    if (BSC) dispose(BSC);
+    BSC = new THREE.Scene();
+    BSC.background = new THREE.Color(0x0a0c12);
+    BSC.fog = new THREE.Fog(0x0a0c12, 8, 34);
+    BSC.add(new THREE.AmbientLight(0x665544, 0.7));
+    var l1 = new THREE.PointLight(0xffa030, 1.0, 26); l1.position.set(0, 6, 0); BSC.add(l1);
+    var ft = ftex();
+    var floor = new THREE.Mesh(new THREE.PlaneGeometry(44, 44), new THREE.MeshLambertMaterial({ map: ft, side: THREE.DoubleSide }));
+    floor.rotation.x = -Math.PI / 2; BSC.add(floor);
+    for (var a = 0; a < 8; a++) {
+      var ang = a / 8 * Math.PI * 2;
+      var col = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.5, 5, 8), M(0x3a3128));
+      col.position.set(Math.cos(ang) * 17, 2.5, Math.sin(ang) * 17);
+      BSC.add(col);
+    }
+    BL = buildLord(); BL.visible = true;
+    BL.position.set(0, 0, -10);
+    BSC.add(BL);
+    CAM = new THREE.PerspectiveCamera(72, 640 / 400, 0.1, 90);
+    bRay = new THREE.Raycaster();
+  }
+
+  function bossStart() {
+    var hp = { easy: 800, mid: 1000, hard: 1400 }[S.mode];
+    hideOv();
+    $('f4Boss').style.display = 'flex';
+    $('f4BossDone').style.display = 'none';
+    $('f4BossTitle').textContent = '⚔ БИТВА · LORD VERITY · ' + S.mode.toUpperCase();
+    B = { on:true, hp:hp, maxhp:hp, me:100, px:0, pz:8, cool:120, sumCool:240, hurtT:0, t:0 };
+    BMIN = []; BNOT = []; BARR = [];
+    bossBuild();
+    yaw = 0;
+    S.running = false; S.walkMode = false; S.bossOn = true;
+    $('f4Phone').style.display = 'none';
+    killAudio();
+    themeVol = 1; playTheme(true);
+    speak('Теперь — дуэт. Или труп', true);
+    bMsg3('WASD — бегай, мышь — целься, клик — стрела. В шляпу — двойной урон!');
+  }
+
+  function bossTick3D() {
+    if (!B.on) return;
+    B.t++;
+    var sp = 0.12;
+    var fx = -Math.sin(yaw), fz = -Math.cos(yaw);
+    var dx = 0, dz = 0;
+    if (KH['w'] || KH['ц']) { dx += fx; dz += fz; }
+    if (KH['s'] || KH['ы']) { dx -= fx; dz -= fz; }
+    if (KH['a'] || KH['ф']) { dx += fz; dz -= fx; }
+    if (KH['d'] || KH['в']) { dx -= fz; dz += fx; }
+    var len = Math.hypot(dx, dz);
+    if (len > 0) {
+      B.px += dx / len * sp;
+      B.pz += dz / len * sp;
+      var rr = Math.hypot(B.px, B.pz);
+      if (rr > 15) { B.px = B.px / rr * 15; B.pz = B.pz / rr * 15; }
+    }
+    CAM.position.set(B.px, 1.7, B.pz);
+    CAM.rotation.set(0, yaw, 0);
+
+    if (B.hp > 0) {
+      var tx = B.px - BL.position.x, tz = B.pz - BL.position.z;
+      var d = Math.hypot(tx, tz) || 1;
+      if (d > 6) {
+        BL.position.x += tx / d * 0.05;
+        BL.position.z += tz / d * 0.05;
+      } else {
+        BL.position.x += -tz / d * 0.045;
+        BL.position.z += tx / d * 0.045;
+      }
+      BL.position.y = Math.abs(Math.sin(B.t / 12)) * 0.15;
+      BL.rotation.y = Math.atan2(tx, tz);
+      if (B.hurtT > 0) B.hurtT--;
+      B.cool--;
+      if (B.cool <= 0) {
+        B.cool = Math.max(50, 130 - Math.floor(B.hp / B.maxhp * 90));
+        var nt = new THREE.Mesh(new THREE.OctahedronGeometry(0.22), new THREE.MeshBasicMaterial({ color: 0xffd24a }));
+        nt.position.set(BL.position.x, 1.6, BL.position.z);
+        nt.userData.vx = (B.px - BL.position.x) / d * 0.14;
+        nt.userData.vz = (B.pz - BL.position.z) / d * 0.14;
+        nt.userData.note = true;
+        BSC.add(nt);
+        BNOT.push(nt);
+      }
+      B.sumCool--;
+      if (B.sumCool <= 0 && B.hp < B.maxhp * 0.8) {
+        B.sumCool = Math.max(150, 320 - Math.floor(B.hp / B.maxhp * 500));
+        var mm0 = buildServant(); mm0.visible = true;
+        var ang2 = Math.random() * Math.PI * 2;
+        mm0.position.set(Math.cos(ang2) * 15, 0, Math.sin(ang2) * 15);
+        mm0.userData.minion = true;
+        BSC.add(mm0);
+        BMIN.push(mm0);
+        bMsg3('🎩 «ВСТАВАЙТЕ, СЛУГИ!»');
+        speak('Вставайте, слуги!', true);
+      }
+    }
+
+    for (var i = BNOT.length - 1; i >= 0; i--) {
+      var n = BNOT[i];
+      n.position.x += n.userData.vx;
+      n.position.z += n.userData.vz;
+      n.position.y = 1.6 + Math.sin(B.t / 8 + i) * 0.2;
+      if (Math.hypot(n.position.x - B.px, n.position.z - B.pz) < 0.9) {
+        B.me -= 8;
+        BSC.remove(n); BNOT.splice(i, 1);
+        continue;
+      }
+      if (Math.hypot(n.position.x, n.position.z) > 40) { BSC.remove(n); BNOT.splice(i, 1); }
+    }
+    for (var j = BMIN.length - 1; j >= 0; j--) {
+      var mm = BMIN[j];
+      var mx = B.px - mm.position.x, mz = B.pz - mm.position.z;
+      var md = Math.hypot(mx, mz) || 1;
+      mm.position.x += mx / md * 0.045;
+      mm.position.z += mz / md * 0.045;
+      mm.rotation.y = Math.atan2(mx, mz);
+      if (md < 1.2) {
+        B.me -= 12;
+        BSC.remove(mm); BMIN.splice(j, 1);
+        bMsg3('💀 Слуга добрался!');
+      }
+    }
+    for (var kk2 = BARR.length - 1; kk2 >= 0; kk2--) {
+      var ar = BARR[kk2];
+      ar.position.x += (ar.userData.tx - ar.position.x) * 0.3;
+      ar.position.y += (ar.userData.ty - ar.position.y) * 0.3;
+      ar.position.z += (ar.userData.tz - ar.position.z) * 0.3;
+      if (B.t - ar.userData.born > 12) { BSC.remove(ar); BARR.splice(kk2, 1); }
+    }
+
+    if (B.me <= 0) {
+      B.on = false;
+      killAudio();
+      R.render(BSC, CAM);
+      bMsg3('💀 Lord Verity поёт победу. Жми кнопку — в меню.');
+      showBossBtn('🏠 В МЕНЮ', f4ToMenu);
+      speak('Ты проиграл. Теперь ты поёшь со мной', true);
+      return;
+    }
+
+    $('f4BossHp').style.width = Math.max(0, B.hp / B.maxhp * 100) + '%';
+    $('f4BossHpTxt').textContent = '🎩 ' + Math.max(0, B.hp) + '/' + B.maxhp;
+    $('f4MeHp').style.width = Math.max(0, B.me) + '%';
+    $('f4MeHpTxt').textContent = '🧢 Ты: ' + Math.max(0, B.me);
+    if (BL) BL.traverse(function (o) {
+      if (o.material && o.material.emissive !== undefined) {
+        o.material.emissive.setHex(B.hurtT > 0 ? 0x884400 : 0x000000);
+      }
+    });
+    R.render(BSC, CAM);
+  }
+
+  function bossShoot() {
+    if (!B.on || B.hp <= 0) return;
+    bRay.setFromCamera(new THREE.Vector2(0, 0), CAM);
+    var hits = bRay.intersectObjects(BSC.children, true);
+    var hit = hits.length ? hits[0] : null;
+    var px, py, pz;
+    if (hit) { px = hit.point.x; py = hit.point.y; pz = hit.point.z; }
+    else { px = B.px - Math.sin(yaw) * 10; py = 1.7; pz = B.pz - Math.cos(yaw) * 10; }
+    var tr = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.6, 6), new THREE.MeshBasicMaterial({ color: 0xc98a3a }));
+    tr.position.set(B.px, 1.6, B.pz);
+    tr.userData.tx = px; tr.userData.ty = py; tr.userData.tz = pz;
+    tr.userData.born = B.t;
+    tr.lookAt(px, py, pz);
+    tr.rotateX(Math.PI / 2);
+    BSC.add(tr);
+    BARR.push(tr);
+    if (!hit) return;
+    var ob = hit.object;
+    while (ob.parent && ob.parent !== BSC) ob = ob.parent;
+    if (ob.userData.note) {
+      BSC.remove(ob);
+      var ni = BNOT.indexOf(ob);
+      if (ni >= 0) BNOT.splice(ni, 1);
+      bMsg3('♪ Нота сбита!');
+      return;
+    }
+    if (ob.userData.minion) {
+      var idx = BMIN.indexOf(ob);
+      if (idx >= 0) BMIN.splice(idx, 1);
+      BSC.remove(ob);
+      bMsg3('🎯 Слуга повержен!');
+      return;
+    }
+    if (ob === BL && B.hp > 0) {
+      var isHat = (hit.point.y - BL.position.y) > 2.25;
+      B.hp -= isHat ? 55 : 30;
+      B.hurtT = 8;
+      bMsg3(isHat ? '🎩 КРИТ! В шляпу! −55' : '🎯 −30 HP');
+      speak('Моя шляпа! Проклятые кокосы!', true);
+      if (B.hp <= 0) {
+        B.hp = 0;
+        B.on = false;
+        killAudio();
+        BL.position.y = 0.2;
+        BL.rotation.x = Math.PI / 2;
+        R.render(BSC, CAM);
+        speak('Кокос… никогда не проигрывал…', true);
+        bMsg3('🏆 Шляпа отлетает…');
+        showBossBtn('🎬 КОНЦОВКА', f4PlayEnding);
+      }
+    }
+  }
+
+  /* ===== ДЕНЬ: ПРЯТКИ (WASD) ===== */
+  var DSC = null, DVER = null, DZ = [], KH = {};
+  var dayFound = false, dayHid = 0;
+  function allowed(x, z) { return Math.abs(x) <= 30.5 && Math.abs(z) <= 13.2; }
+  function buildDay() {
+    if (!R) R = new THREE.WebGLRenderer({ canvas: $('f4Cv'), antialias: true });
+    R.setSize(640, 400, false);
+    if (DSC) dispose(DSC);
+    DSC = new THREE.Scene();
+    DSC.background = new THREE.Color(0x2a3340);
+    DSC.fog = new THREE.Fog(0x2a3340, 6, 44);
+    DSC.add(new THREE.AmbientLight(0xcfd8e6, 0.8));
+    var sun = new THREE.DirectionalLight(0xfff2d8, 0.6); sun.position.set(10, 20, 8); DSC.add(sun);
+    var ft = ftex(), wt = wtex();
+    var floor = new THREE.Mesh(new THREE.PlaneGeometry(64, 28), new THREE.MeshLambertMaterial({ map: ft, side: THREE.DoubleSide }));
+    floor.rotation.x = -Math.PI / 2; DSC.add(floor);
+    var ceil = new THREE.Mesh(new THREE.PlaneGeometry(64, 28), new THREE.MeshLambertMaterial({ color: 0x3a4148, side: THREE.DoubleSide }));
+    ceil.rotation.x = Math.PI / 2; ceil.position.y = 4; DSC.add(ceil);
+    function wl(w, h, x, z, ry) {
+      var m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshLambertMaterial({ map: wt, side: THREE.DoubleSide }));
+      m.position.set(x, 2, z); m.rotation.y = ry; DSC.add(m);
+    }
+    wl(64, 4, 0, 14, 0); wl(64, 4, 0, -14, 0); wl(28, 4, 32, 0, Math.PI / 2); wl(28, 4, -32, 0, -Math.PI / 2);
+    DZ = [];
+    var cols = [0xffd9a0, 0x66baff, 0x8f7bff, 0x66ff99, 0xff7b7b, 0x55d0d0, 0xffa0d0, 0xa0ffd0];
+    for (var i = 0; i < 4; i++) {
+      [1, -1].forEach(function (sd) {
+        var zx = -24 + i * 16;
+        var zs = sd * 9;
+        var pil = new THREE.Mesh(new THREE.BoxGeometry(0.8, 4, 0.8), M(0x5a5347)); pil.position.set(zx, 2, zs); DSC.add(pil);
+        var tb = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.8, 1.2), M(0x6a5638)); tb.position.set(zx + 2, 0.4, zs + sd * 2); DSC.add(tb);
+        var li = new THREE.PointLight(cols[i * 2 + (sd < 0 ? 1 : 0)], 0.9, 16); li.position.set(zx, 3.4, zs); DSC.add(li);
+        DZ.push([zx, zs]);
+      });
+    }
+    DVER = buildGrey(); DVER.visible = false; DSC.add(DVER);
+  }
+  function startWalkDay(day) {
+    killAudio();
+    buildDay();
+    S = { running:false, walkMode:true, paused:false, night:day, mode:S.mode, lord:false, char:S.char || 'max',
+      mon:false, cam:9, hour:0, sec:0, power:100, god:false, dL:false, dR:false, flash:false,
+      vRoom:-1, vMoveT:0, vDoorT:0, vCool:0, people:[], pMoveT:0,
+      dead:false, won:false, blackout:false, bt:0, custom:false, edDrain:false,
+      nextIsBoss:false, nextIsNight:false, bossOn:false, wasWalk:false };
+    if (logicId) { clearInterval(logicId); logicId = null; }
+    dayFound = false; dayHid = 0;
+    hideOv();
+    $('f4Phone').style.display = 'none';
+    PLAIN.visible = false; LORDV.visible = false;
+    PEO.forEach(function (p) { p.visible = false; });
+    var spot = DZ[rnd(0, DZ.length - 1)];
+    DVER.position.set(spot[0] + rnd(-2, 2), 0, spot[1] + rnd(-2, 2));
+    DVER.visible = true;
+    yaw = rnd(0, 6);
+    CAM.position.set(0, 1.7, 2);
+    doorBtns();
+    msg('☀ День ' + day + ' · найди Верити! Он перебегает.');
+    hud();
+  }
+  function walkTick() {
+    if (dayFound) return;
+    var sp = 0.1 * (S.mode === 'hard' ? 1.15 : 1);
+    var fx = -Math.sin(yaw), fz = -Math.cos(yaw);
+    var dx = 0, dz = 0;
+    if (KH['w'] || KH['ц']) { dx += fx; dz += fz; }
+    if (KH['s'] || KH['ы']) { dx -= fx; dz -= fz; }
+    if (KH['a'] || KH['ф']) { dx += fz; dz -= fx; }
+    if (KH['d'] || KH['в']) { dx -= fz; dz += fx; }
+    var len = Math.hypot(dx, dz);
+    if (len > 0) {
+      dx = dx / len * sp; dz = dz / len * sp;
+      if (NC) { CAM.position.x += dx; CAM.position.z += dz; }
+      else {
+        if (allowed(CAM.position.x + dx, CAM.position.z)) CAM.position.x += dx;
+        if (allowed(CAM.position.x, CAM.position.z + dz)) CAM.position.z += dz;
+      }
+    }
+    CAM.position.y = 1.7;
+    CAM.rotation.set(0, yaw, 0);
+    R.render(DSC, CAM);
+    var d = CAM.position.distanceTo(DVER.position);
+    if (d < 3.2) {
+      if (NC) { msg('🚶 Noclip: найти Верити нельзя — выключи noclip'); }
+      else { dayFound = true; dayWin(); return; }
+    }
+    dayHid++;
+    if (dayHid > 200 && d > 9 && !NC) {
+      dayHid = 0;
+      var spot = DZ[rnd(0, DZ.length - 1)];
+      if (Math.hypot(spot[0] - DVER.position.x, spot[1] - DVER.position.z) > 4) {
+        DVER.position.set(spot[0] + rnd(-2, 2), 0, spot[1] + rnd(-2, 2));
+        msg('👣 Шорох — он перебежал!');
+      }
+    }
+    if (!NC) {
+      if (d < 12) msg('🎵 Ты слышишь пение… близко'); else msg('Тихо… он где-то спрятался');
+    }
+    DVER.position.y = Math.abs(Math.sin(Date.now() / 500)) * 0.06;
+    DVER.rotation.y = Math.atan2(CAM.position.x - DVER.position.x, CAM.position.z - DVER.position.z);
+  }
+  function dayWin() {
+    dayFound = false;
+    S.walkMode = false;
+    killAudio();
+    var AC = themeInit();
+    if (AC) tone(660, AC.currentTime + 0.01, 0.4, 'triangle', 0.25);
+    speak('Нашёл меня… молодец', false);
+    var u = unlocked();
+    var next = Math.min(5, S.night + 1);
+    if (next > u) localStorage.setItem(k('lvNights'), String(next));
+    S.nextIsNight = true;
+    S.nextIsBoss = false;
+    $('f4PTxt').textContent = 'Верити найден! Ночь ' + next + ' открыта.';
+    $('f4NextBtn').textContent = '🌙 НОЧЬ ' + next;
+    $('f4NextBtn').style.display = 'inline-block';
+    $('f4Pause').style.display = 'flex';
+    msg('');
+  }
+
+  /* ===== ЛОГИКА НОЧИ ===== */
+  function logic() {
+    if (!S.running || S.dead || S.won) return;
+    S.sec++;
+    if (S.sec % 15 === 0) {
+      S.hour++;
+      hud();
+      if (S.hour >= 6) { winNight(); return; }
+      if (S.hour === 3) {
+        msg('3 AM… песня ближе');
+        speak(S.lord ? 'Три часа. Ты ещё дышишь' : 'Тише… я считаю твоё дыхание', S.lord);
+      }
+    }
+    if (!S.god) {
+      var dC = S.char === 'max' ? 0.6 : 0.7;
+      var cC = S.char === 'nika' ? 0.08 : 0.12;
+      var dr = 0.08 + (S.dL ? dC : 0) + (S.dR ? dC : 0) + (S.mon ? cC : 0) + (S.flash ? 0.9 : 0);
+      if (S.edDrain) dr *= 3;
+      dr *= mMul();
+      S.power = Math.max(0, S.power - dr);
+      if (S.power <= 0 && !S.blackout) {
+        S.blackout = true; S.bt = 0;
+        LAMP.intensity = 0.03;
+        ROOML.forEach(function (l) { l.intensity = 0.02; });
+        SC.fog.near = 1; SC.fog.far = 4;
+        msg('⚡ Энергия кончилась…');
+        speak('Энергия кончилась. Я слышал, как погас свет', true);
+      }
+    }
+    if (S.blackout) {
+      S.bt++;
+      if (S.bt >= 5) caught();
+      hud();
+      return;
+    }
+    if (S.vDoorT > 0) {
+      S.vDoorT--;
+      var closed = S.vRoom === 6 ? S.dL : S.dR;
+      if (closed) {
+        S.vDoorT = 0;
+        S.vRoom = S.vRoom === 6 ? 1 : 2;
+        placeVerity();
+        S.vCool = rnd(6, 10);
+        S.vMoveT = Math.max(4, Math.round((rnd(14, 20) - S.night * 1.5) * mSpd()));
+        killAudio();
+        themeVol = 0.4;
+        playTheme(S.lord);
+        msg('Дверь удержала Его');
+      } else if (S.vDoorT <= 0) { caught(); return; }
+    } else if (S.vCool > 0) {
+      S.vCool--;
+    } else {
+      S.vMoveT--;
+      if (S.vMoveT <= 0) moveVerity();
+    }
+    if (S.people.some(function (p) { return p; })) {
+      if (S.people.some(function (p) { return p && p.atDoor; })) {
+        S.people.forEach(function (p) { if (p && p.atDoor) p.doorT--; });
+        if (S.people.some(function (p) { return p && p.doorT <= 0; })) { caught(); return; }
+      } else {
+        S.pMoveT--;
+        if (S.pMoveT <= 0) movePeople();
+      }
+    }
+    hud();
+  }
+
+  /* ===== ЦИКЛ ОТРИСОВКИ ===== */
+  function render() {
+    if (!R) return;
+    if (S.walkMode) return;
+    if (S.mon && S.cam < 9) R.render(SC, CM);
+    else R.render(SC, CAM);
+  }
+  function loop() {
+    requestAnimationFrame(loop);
+    if (endFreeze) return;
+    if (!R || S.paused) return;
+    if (S.bossOn) { bossTick3D(); return; }
+    if (S.walkMode) { walkTick(); return; }
+    if (S.wasWalk && S.running) { nightWalkFrame(); render(); return; }
+    var t = Date.now() / 1000;
+    dY += ((S.dL ? 1.75 : 5.6) - dY) * 0.16;
+    DL.position.y = dY; DL.visible = dY < 4.9;
+    dRY += ((S.dR ? 1.75 : 5.6) - dRY) * 0.16;
+    DR.position.y = dRY; DR.visible = dRY < 4.9;
+    if (!S.blackout) {
+      LAMP.intensity = 0.95 + Math.sin(t * 7) * 0.06;
+      ROOML.forEach(function (l, i) {
+        l.intensity = S.flash && S.mon ? 1.5 : 0.8 + Math.sin(t * 3 + i) * 0.08;
+      });
+    }
+    if (VER.visible && S.vDoorT > 0) VER.position.y = Math.abs(Math.sin(t * 5)) * 0.12;
+    if (!S.mon) CAM.rotation.y = yaw;
+    render();
+  }
+
+  /* ===== ВВОД ===== */
+  var cv = $('f4Cv');
+  cv.addEventListener('mousedown', function (e) {
+    dragX = e.clientX;
+    if (S.bossOn) { bDownX = e.clientX; bDownT = Date.now(); }
+  });
+  window.addEventListener('mousemove', function (e) {
+    if (dragX === null) return;
+    yaw -= (e.clientX - dragX) * 0.006;
+    var lim = (S.walkMode || S.bossOn) ? Math.PI : 1.3;
+    yaw = Math.max(-lim, Math.min(lim, yaw));
+    dragX = e.clientX;
+  });
+  window.addEventListener('mouseup', function (e) {
+    if (S.bossOn && Math.abs(e.clientX - bDownX) < 6 && Date.now() - bDownT < 400) bossShoot();
+    dragX = null;
+  });
+  window.addEventListener('keydown', function (e) {
+    var kk = e.key.toLowerCase();
+    if (kk === 'p' || kk === 'з') {
+      if (S.paused) f4Resume(); else f4PauseGame();
+      return;
+    }
+    if (S.paused) return;
+    if (S.walkMode || S.bossOn || (S.wasWalk && S.running)) {
+      KH[kk] = true;
+      if (S.bossOn && kk === ' ') bossShoot();
+      return;
+    }
+    if (!S.running) return;
+    if (kk === 'a' || kk === 'ф') yaw = Math.max(-1.3, yaw - 0.15);
+    if (kk === 'd' || kk === 'в') yaw = Math.min(1.3, yaw + 0.15);
+    if (kk === 'q') f4Door(0);
+    if (kk === 'e') f4Door(1);
+    if (kk === 'f' || kk === 'а') f4Flash();
+    if (kk === ' ') f4Monitor();
+  });
+  window.addEventListener('keyup', function (e) { KH[e.key.toLowerCase()] = false; });
+
+  /* ===== КНОПКИ ===== */
+  $('f4GoBtn').onclick = function () { build(); startNight(S.night || 1); };
+  $('f4BtnL').onclick = function () { f4Door(0); };
+  $('f4BtnR').onclick = function () { f4Door(1); };
+  $('f4BtnM').onclick = function () { f4Monitor(); };
+  $('f4BtnF').onclick = function () { f4Flash(); };
+  $('f4BtnP').onclick = function () { f4PauseGame(); };
+  $('f4BtnS').onclick = function () { f4MusicToggle(); };
+  $('f4BtnT').onclick = function () { f4SoundTest(); };
+  $('f4BtnFS').onclick = function () {
+    var el = document.documentElement;
+    if (!document.fullscreenElement) {
+      if (el.requestFullscreen) el.requestFullscreen().catch(function () {});
+      $('f4BtnFS').textContent = '⛶ Выйти';
+    } else {
+      document.exitFullscreen();
+      $('f4BtnFS').textContent = '⛶ На весь экран';
+    }
+  };
+  $('f4SetBtn').onclick = function () { $('f4Set').style.display = 'flex'; };
+  $('f4EditBtn').onclick = function () { f4EditOpen(); };
+  $('f4SetMus').onclick = function () { f4MusicToggle(); };
+  $('f4SetClose').onclick = function () { $('f4Set').style.display = 'none'; };
+  $('f4EdTest').onclick = function () { f4EditTest(); };
+  $('f4EdSave').onclick = function () { f4EditSave(); };
+  $('f4EdClose').onclick = function () { f4EditClose(); };
+  $('f4HangBtn').onclick = function () { f4PhoneHide(); };
+  $('f4MsgClose').onclick = function () { $('f4MsgApp').style.display = 'none'; };
+  $('f4AddBtn').onclick = function () { f4AddToggle(); };
+  $('f4FileBtn').onclick = function () { f4FilePick(); };
+  $('f4FavBtn').onclick = function () { f4FavToggle(); };
+  $('f4FileInp').addEventListener('change', f4FilesChange);
+  $('f4A1').onclick = function () { f4AdminUnlock(); };
+  $('f4A2').onclick = function () { f4AdminGod(); };
+  $('f4A3').onclick = function () { f4AdminWin(); };
+  $('f4A4').onclick = function () { f4AdminSummon(); };
+  $('f4A5').onclick = function () { f4AdminEnd(); };
+  $('f4A6').onclick = function () { f4AdminNoclip(); };
+  $('f4A7').onclick = function () { f4AdminWalk(); };
+  $('f4A8').onclick = function () { f4AdminReset(); };
+  $('f4A9').onclick = function () { f4AdminClose(); };
+  $('f4NextBtn').onclick = function () { f4NextAction(); };
+
+  /* ===== СТАРТ ===== */
+  build();
+  var last = null;
+  try { last = localStorage.getItem('lvLastUser'); } catch (e) {}
+  if (last && users()[last]) { f4LoginAs(last); }
+  else { $('f4Menu').style.display = 'none'; $('f4Auth').style.display = 'flex'; }
+  ['f4AuName', 'f4AuPass'].forEach(function (id) {
+    $(id).addEventListener('keydown', function (e) { if (e.key === 'Enter') f4Login(); });
+  });
+  loop();
+
+})();
+</script>
+</body>
+</html>
